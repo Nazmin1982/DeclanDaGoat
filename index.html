@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>DeclanDaGoat.com</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --top: #2d3238;
+      --bottom: #121417;
+      --star: #f1f3f5;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: inherit;
+    }
+
+    html {
+      height: 100%;
+      scroll-padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 40%, rgba(255,255,255,.08), transparent 62%),
+        linear-gradient(180deg, var(--top), var(--bottom));
+      color: var(--star);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Corner HUD Decor */
+    .hud-top-left {
+      position: fixed;
+      top: max(1.25rem, env(safe-area-inset-top, 1.25rem));
+      left: max(1.25rem, env(safe-area-inset-left, 1.25rem));
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      background: rgba(18, 20, 23, 0.55);
+      border: 1px solid rgba(205, 211, 219, 0.14);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      color: rgba(223, 228, 234, 0.82);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #a3e635;
+      box-shadow: 0 0 8px rgba(163, 230, 53, 0.75);
+      animation: pulseDot 2.4s infinite ease-in-out;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .hud-top-right {
+      position: fixed;
+      top: max(1.25rem, env(safe-area-inset-top, 1.25rem));
+      right: max(1.25rem, env(safe-area-inset-right, 1.25rem));
+      z-index: 2;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .mini-btn {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+      color: #dfe4ea;
+      padding: 0.45rem 0.8rem;
+      border-radius: 999px;
+      background: rgba(18, 20, 23, 0.55);
+      border: 1px solid rgba(205, 211, 219, 0.16);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+    }
+
+    .mini-btn:hover, .mini-btn.active {
+      color: #ffffff;
+      border-color: rgba(238, 240, 243, 0.45);
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    /* Lifted high enough to clear the 50px+ Static.app badge completely */
+    .hud-bottom-left {
+      position: fixed;
+      left: max(1.25rem, env(safe-area-inset-left, 1.25rem));
+      bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+      z-index: 2;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(205, 211, 219, 0.58);
+      pointer-events: none;
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4.5rem 5vw 5.5rem;
+    }
+
+    .view {
+      display: none;
+      width: 100%;
+      animation: fadeUp 0.28s ease forwards;
+    }
+
+    .view.active {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "Unbounded", "Arial Black", Impact, sans-serif;
+      font-weight: 800;
+      font-size: clamp(1rem, 5.4vw, 5rem);
+      line-height: 1.05;
+      letter-spacing: -.02em;
+      white-space: nowrap;
+      background: linear-gradient(
+        110deg,
+        #ffffff 0%,
+        #b9c1ca 35%,
+        #ffffff 50%,
+        #9aa4b0 65%,
+        #eef0f3 100%
+      );
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 6px 22px rgba(0,0,0,.65));
+      animation: chromeShine 7s linear infinite;
+    }
+
+    @keyframes chromeShine {
+      to { background-position: 220% center; }
+    }
+
+    .hero-divider {
+      width: min(260px, 45vw);
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(205, 211, 219, 0.35), transparent);
+    }
+
+    .hero-tag {
+      margin: 0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: clamp(0.7rem, 1.1vw, 0.84rem);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(205, 211, 219, 0.62);
+    }
+
+    h2 {
+      margin: 0;
+      font-family: "Unbounded", "Arial Black", Impact, sans-serif;
+      font-weight: 800;
+      font-size: clamp(1.3rem, 3.6vw, 2.8rem);
+      letter-spacing: -0.02em;
+      background: linear-gradient(100deg, #ffffff 0%, #b9c1ca 55%, #eef0f3 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 4px 16px rgba(0,0,0,.55));
+    }
+
+    .glass-panel {
+      width: min(880px, 100%);
+      padding: clamp(1rem, 2.5vw, 1.5rem);
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.07), rgba(18, 20, 23, 0.72));
+      border: 1px solid rgba(205, 211, 219, 0.16);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    /* Dark Glass Overrides for Google Programmable Search */
+    .cse-wrap {
+      margin-bottom: 0.75rem;
+      text-align: left;
+    }
+
+    .gsc-control-cse {
+      background: transparent !important;
+      border: 0 !important;
+      padding: 0 !important;
+    }
+
+    form.gsc-search-box, table.gsc-search-box {
+      margin-bottom: 0 !important;
+    }
+
+    .gsc-input-box {
+      background: rgba(12, 14, 17, 0.75) !important;
+      border: 1px solid rgba(205, 211, 219, 0.22) !important;
+      border-radius: 10px !important;
+      padding: 2px 6px !important;
+    }
+
+    input.gsc-input {
+      background: transparent !important;
+      color: #f1f3f5 !important;
+      font-size: 0.95rem !important;
+    }
+
+    .gsc-search-button-v2 {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.07)) !important;
+      border: 1px solid rgba(238, 240, 243, 0.3) !important;
+      border-radius: 10px !important;
+      padding: 9px 18px !important;
+      cursor: pointer !important;
+    }
+
+    .gsc-search-button-v2:hover {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.12)) !important;
+      border-color: rgba(238, 240, 243, 0.55) !important;
+    }
+
+    .gsc-results-wrapper-overlay {
+      background: #16191d !important;
+      border: 1px solid rgba(205, 211, 219, 0.2) !important;
+      border-radius: 16px !important;
+      color: #f1f3f5 !important;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85) !important;
+    }
+
+    .gsc-webResult.gsc-result, .gsc-results .gsc-imageResult {
+      background: rgba(255, 255, 255, 0.03) !important;
+      border-color: rgba(205, 211, 219, 0.1) !important;
+      border-radius: 10px !important;
+      padding: 8px !important;
+      margin-bottom: 6px !important;
+    }
+
+    .gs-title, .gs-title * {
+      color: #ffffff !important;
+      text-decoration: none !important;
+    }
+
+    .gs-snippet {
+      color: rgba(205, 211, 219, 0.78) !important;
+    }
+
+    .gs-visibleUrl {
+      color: rgba(205, 211, 219, 0.5) !important;
+    }
+
+    .gsc-above-wrapper-area, .gsc-orderby-label, .gsc-result-info {
+      color: rgba(205, 211, 219, 0.65) !important;
+      border-color: rgba(205, 211, 219, 0.12) !important;
+    }
+
+    .gsc-cursor-page {
+      background: rgba(255, 255, 255, 0.08) !important;
+      color: #f1f3f5 !important;
+      border-radius: 6px !important;
+      padding: 2px 8px !important;
+    }
+
+    .status-line {
+      margin-bottom: 0.75rem;
+      font-size: 0.8rem;
+      color: rgba(205, 211, 219, 0.72);
+      text-align: left;
+    }
+
+    .player-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 50vh;
+      border-radius: 12px;
+      overflow: hidden;
+      background: rgba(10, 12, 15, 0.85);
+      border: 1px solid rgba(205, 211, 219, 0.12);
+    }
+
+    .player-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .player-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 1.5rem;
+      color: rgba(205, 211, 219, 0.68);
+      font-size: 0.9rem;
+    }
+
+    .player-placeholder small {
+      color: rgba(205, 211, 219, 0.48);
+      font-size: 0.78rem;
+    }
+
+    /* Live Messages Panel */
+    .chat-shell {
+      width: min(940px, 100%);
+      height: min(560px, 72vh);
+      display: grid;
+      grid-template-columns: 245px 1fr;
+      border-radius: 18px;
+      overflow: hidden;
+      text-align: left;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.07), rgba(18, 20, 23, 0.82));
+      border: 1px solid rgba(205, 211, 219, 0.16);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .chat-sidebar {
+      display: flex;
+      flex-direction: column;
+      background: rgba(12, 14, 17, 0.58);
+      border-right: 1px solid rgba(205, 211, 219, 0.12);
+      padding: 0.9rem;
+      gap: 0.65rem;
+      overflow-y: auto;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid rgba(205, 211, 219, 0.1);
+    }
+
+    .sidebar-title {
+      font-family: "Unbounded", sans-serif;
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .new-dm-btn, .edit-name-btn {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.68rem;
+      padding: 0.3rem 0.55rem;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(205, 211, 219, 0.2);
+      color: #f1f3f5;
+      cursor: pointer;
+    }
+
+    .new-dm-btn:hover, .edit-name-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .section-label {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.66rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(205, 211, 219, 0.48);
+      margin-top: 0.15rem;
+    }
+
+    .room-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .room-item {
+      width: 100%;
+      text-align: left;
+      padding: 0.55rem 0.7rem;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: rgba(223, 228, 234, 0.82);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .room-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+    }
+
+    .room-item.active {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05));
+      border-color: rgba(238, 240, 243, 0.32);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .user-badge {
+      margin-top: auto;
+      padding: 0.58rem 0.7rem;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(205, 211, 219, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+    }
+
+    .chat-main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      height: 100%;
+    }
+
+    .chat-header {
+      padding: 0.85rem 1.15rem;
+      border-bottom: 1px solid rgba(205, 211, 219, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .chat-room-name {
+      font-family: "Unbounded", sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .chat-room-meta {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.7rem;
+      color: rgba(205, 211, 219, 0.6);
+    }
+
+    .messages-feed {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .msg {
+      max-width: 78%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      align-self: flex-start;
+    }
+
+    .msg.mine {
+      align-self: flex-end;
+    }
+
+    .msg-meta {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.66rem;
+      color: rgba(205, 211, 219, 0.52);
+      padding: 0 0.25rem;
+    }
+
+    .msg.mine .msg-meta {
+      text-align: right;
+    }
+
+    .msg-bubble {
+      padding: 0.6rem 0.88rem;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(205, 211, 219, 0.14);
+      color: #f1f3f5;
+      font-size: 0.9rem;
+      line-height: 1.4;
+      word-wrap: break-word;
+    }
+
+    .msg.mine .msg-bubble {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.09));
+      border-color: rgba(238, 240, 243, 0.35);
+      color: #ffffff;
+    }
+
+    .chat-input-bar {
+      display: flex;
+      gap: 0.55rem;
+      padding: 0.8rem 1rem;
+      border-top: 1px solid rgba(205, 211, 219, 0.12);
+      background: rgba(12, 14, 17, 0.45);
+    }
+
+    .chat-input {
+      flex: 1;
+      min-width: 0;
+      padding: 0.68rem 0.9rem;
+      border-radius: 10px;
+      border: 1px solid rgba(205, 211, 219, 0.2);
+      background: rgba(12, 14, 17, 0.72);
+      color: #f1f3f5;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    .chat-input:focus {
+      outline: none;
+      border-color: rgba(238, 240, 243, 0.55);
+    }
+
+    .send-btn {
+      font-family: "Unbounded", sans-serif;
+      font-weight: 600;
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #ffffff;
+      padding: 0.68rem 1.1rem;
+      border-radius: 10px;
+      border: 1px solid rgba(238, 240, 243, 0.32);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.07));
+      cursor: pointer;
+    }
+
+    .send-btn:hover {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.12));
+    }
+
+    .games-card {
+      padding: clamp(2.5rem, 6vw, 4.5rem) 1.5rem;
+    }
+
+    .games-badge {
+      display: inline-block;
+      margin-bottom: 0.9rem;
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #dfe4ea;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(205, 211, 219, 0.18);
+    }
+
+    .games-sub {
+      margin: 0.85rem 0 0;
+      color: rgba(205, 211, 219, 0.72);
+      font-size: clamp(0.88rem, 1.4vw, 1.05rem);
+      letter-spacing: 0.02em;
+    }
+
+    .bottom-tabs {
+      position: fixed;
+      right: max(1.25rem, env(safe-area-inset-right, 1.25rem));
+      bottom: max(1.25rem, env(safe-area-inset-bottom, 1.25rem));
+      z-index: 9999;
+      display: flex;
+      gap: 0.65rem;
+    }
+
+    .tab-btn {
+      font-family: "Unbounded", "Arial Black", Impact, sans-serif;
+      font-weight: 600;
+      font-size: clamp(0.72rem, 1.1vw, 0.85rem);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #dfe4ea;
+      padding: 0.65rem 1.15rem;
+      border-radius: 10px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+      border: 1px solid rgba(205, 211, 219, 0.16);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .tab-btn:hover,
+    .tab-btn:focus-visible,
+    .tab-btn.active {
+      color: #ffffff;
+      border-color: rgba(238, 240, 243, 0.5);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.07));
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      outline: none;
+    }
+
+    .tab-btn:active {
+      transform: translateY(0);
+    }
+
+    @media (max-width: 680px) {
+      .chat-shell {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+      }
+      .chat-sidebar {
+        border-right: 0;
+        border-bottom: 1px solid rgba(205, 211, 219, 0.12);
+        max-height: 140px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .hud-bottom-left {
+        display: none;
+      }
+    }
+  </style>
+  <script async src="https://cse.google.com/cse.js?cx=a1c14683ca9e84db0"></script>
+</head>
+<body>
+  <canvas id="sky" aria-hidden="true"></canvas>
+
+  <!-- Top-Left Live Status Pill -->
+  <div class="hud-top-left" aria-label="Status">
+    <span class="status-dot" aria-hidden="true"></span>
+    <span id="live-clock">ONLINE</span>
+  </div>
+
+  <!-- Top-Right Quick Controls -->
+  <div class="hud-top-right">
+    <button type="button" id="weather-btn" class="mini-btn" title="Switch weather: Rain, Snow, or Clear">WEATHER: RAIN</button>
+    <button type="button" id="panic-btn" class="mini-btn" title="Quick cloak tab title">hide</button>
+  </div>
+
+  <!-- Bottom-Left Subtle Tag (elevated well above Static.app banner) -->
+  <div class="hud-bottom-left">VER.1.0</div>
+
+  <main>
+    <section id="view-home" class="view active" aria-label="Home">
+      <div class="hero-wrap">
+        <h1>DeclanDaGoat.com</h1>
+        <div class="hero-divider" aria-hidden="true"></div>
+        <p class="hero-tag"> montagem &bull; zetoria</p>
+      </div>
+    </section>
+
+    <section id="view-videos" class="view" aria-label="Videos">
+      <div class="glass-panel">
+        <div class="cse-wrap">
+          <div class="gcse-search"></div>
+        </div>
+
+        <div id="status-text" class="status-line">
+          mr vecchio is the best.
+        </div>
+
+        <div class="player-wrap">
+          <div id="player-placeholder" class="player-placeholder">
+            <span>Ali is the best sensei.</span>
+            <small> type to search up bruv.</small>
+          </div>
+          <iframe
+            id="yt-player"
+            title="YouTube video player"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen
+            hidden
+          ></iframe>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-chat" class="view" aria-label="Messages">
+      <div class="chat-shell">
+        <aside class="chat-sidebar">
+          <div class="sidebar-header">
+            <span class="sidebar-title">Messages</span>
+            <button type="button" id="new-dm-btn" class="new-dm-btn">+ DM / Group</button>
+          </div>
+          <div class="section-label">Group Chats</div>
+          <div id="group-list" class="room-list"></div>
+          <div class="section-label">Direct Messages</div>
+          <div id="dm-list" class="room-list"></div>
+          <div class="user-badge">
+            <span id="current-user-label">@Guest</span>
+            <button type="button" id="change-name-btn" class="edit-name-btn">Edit</button>
+          </div>
+        </aside>
+        <section class="chat-main">
+          <div class="chat-header">
+            <span id="active-room-title" class="chat-room-name"># main-gc</span>
+            <span id="active-room-meta" class="chat-room-meta">Connecting...</span>
+          </div>
+          <div id="messages-feed" class="messages-feed"></div>
+          <form id="chat-form" class="chat-input-bar">
+            <input id="chat-input" class="chat-input" type="text" maxlength="500" placeholder="Message #main-gc..." autocomplete="off" required>
+            <button type="submit" class="send-btn">Send</button>
+          </form>
+        </section>
+      </div>
+    </section>
+
+    <section id="view-games" class="view" aria-label="Games">
+      <div class="glass-panel games-card">
+        <span class="games-badge"> im making this w.i.p</span>
+        <h2>Games Coming Soon</h2>
+        <p class="games-sub"> noah carried in the concert</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-tabs" aria-label="Site sections">
+    <button type="button" class="tab-btn active" data-target="home">Home</button>
+    <button type="button" class="tab-btn" data-target="videos">Videos</button>
+    <button type="button" class="tab-btn" data-target="chat">Chat</button>
+    <button type="button" class="tab-btn" data-target="games">Games</button>
+  </nav>
+
+  <script>
+    (function () {
+      var S = String.fromCharCode(47);
+      var H = 'https:' + S + S;
+
+      // Live Clock in Top-Left HUD
+      var clockEl = document.getElementById('live-clock');
+      function updateClock() {
+        var now = new Date();
+        var hrs = now.getHours();
+        var mins = String(now.getMinutes()).padStart(2, '0');
+        var ampm = hrs >= 12 ? 'PM' : 'AM';
+        hrs = hrs % 12 || 12;
+        clockEl.textContent = 'time ' + hrs + ':' + mins + ' ' + ampm;
+      }
+      updateClock();
+      setInterval(updateClock, 15000);
+
+      // Tab Cloak Toggle
+      var panicBtn = document.getElementById('panic-btn');
+      var cloaked = false;
+      panicBtn.addEventListener('click', function () {
+        cloaked = !cloaked;
+        if (cloaked) {
+          document.title = 'Home - Classroom';
+          panicBtn.textContent = 'UNCLOAK';
+          panicBtn.classList.add('active');
+        } else {
+          document.title = 'DeclanDaGoat.com';
+          panicBtn.textContent = 'hide';
+          panicBtn.classList.remove('active');
+        }
+      });
+
+      // 3-Mode Weather Switcher: Rain -> Snow -> Off
+      var cv = document.getElementById('sky');
+      var ctx = cv.getContext('2d');
+      var weatherBtn = document.getElementById('weather-btn');
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var W, Ht, dpr, particles = [], last = 0;
+      var modes = ['rain', 'snow', 'off'];
+      var modeLabels = { rain: 'WEATHER: RAIN', snow: 'WEATHER: SNOW', off: 'WEATHER: OFF' };
+      var weatherMode = 'rain';
+
+      function makeSnow(anywhere) {
+        var z = Math.random();
+        return {
+          x: Math.random() * W,
+          y: anywhere ? Math.random() * Ht : -12,
+          r: 1 + z * 2.4,
+          vy: 0.7 + z * 1.6,
+          vx: (Math.random() - 0.5) * 0.4,
+          wobble: Math.random() * Math.PI * 2,
+          wobbleSpeed: 0.012 + Math.random() * 0.02,
+          a: 0.25 + z * 0.55
+        };
+      }
+
+      function makeRain(anywhere) {
+        var z = Math.random();
+        return {
+          x: Math.random() * (W + 80),
+          y: anywhere ? Math.random() * Ht : -40,
+          len: 12 + z * 22,
+          v: 9 + z * 11,
+          a: 0.12 + z * 0.3
+        };
+      }
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        Ht = window.innerHeight;
+        cv.width = W * dpr;
+        cv.height = Ht * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        particles = [];
+        if (weatherMode === 'snow') {
+          var nSnow = Math.round(W / 9);
+          for (var i = 0; i < nSnow; i++) particles.push(makeSnow(true));
+        } else if (weatherMode === 'rain') {
+          var nRain = Math.round(W / 6);
+          for (var j = 0; j < nRain; j++) particles.push(makeRain(true));
+        }
+        if (reduce || weatherMode === 'off') draw(1);
+      }
+
+      weatherBtn.addEventListener('click', function () {
+        var nextIdx = (modes.indexOf(weatherMode) + 1) % modes.length;
+        weatherMode = modes[nextIdx];
+        weatherBtn.textContent = modeLabels[weatherMode];
+        resize();
+      });
+
+      function draw(dt) {
+        ctx.clearRect(0, 0, W, Ht);
+        if (weatherMode === 'off') return;
+
+        if (weatherMode === 'snow') {
+          for (var i = 0; i < particles.length; i++) {
+            var f = particles[i];
+            if (!reduce) {
+              f.wobble += f.wobbleSpeed * dt;
+              f.y += f.vy * dt;
+              f.x += (f.vx + Math.sin(f.wobble) * 0.35) * dt;
+            }
+            if (f.y > Ht + 12 || f.x < -12 || f.x > W + 12) {
+              f = particles[i] = makeSnow(false);
+            }
+            ctx.fillStyle = 'rgba(238,242,247,' + f.a + ')';
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (weatherMode === 'rain') {
+          ctx.lineWidth = 1;
+          ctx.lineCap = 'round';
+          for (var j = 0; j < particles.length; j++) {
+            var d = particles[j];
+            if (!reduce) {
+              d.y += d.v * dt;
+              d.x -= d.v * dt * 0.12;
+            }
+            if (d.y > Ht + 40 || d.x < -40) {
+              d = particles[j] = makeRain(false);
+            }
+            ctx.strokeStyle = 'rgba(205,211,219,' + d.a + ')';
+            ctx.beginPath();
+            ctx.moveTo(d.x, d.y);
+            ctx.lineTo(d.x + d.len * 0.12, d.y - d.len);
+            ctx.stroke();
+          }
+        }
+      }
+
+      function frame(t) {
+        if (!last) last = t;
+        var dt = Math.min((t - last) / 16.67, 3) || 1;
+        last = t;
+        draw(dt);
+        requestAnimationFrame(frame);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+      if (!reduce) requestAnimationFrame(frame);
+
+      // Tabs
+      var tabs = document.querySelectorAll('.tab-btn');
+      var views = document.querySelectorAll('.view');
+      var player = document.getElementById('yt-player');
+      var placeholder = document.getElementById('player-placeholder');
+      var statusText = document.getElementById('status-text');
+
+      tabs.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var target = btn.getAttribute('data-target');
+          tabs.forEach(function (b) { b.classList.remove('active'); });
+          views.forEach(function (v) { v.classList.remove('active'); });
+          btn.classList.add('active');
+          document.getElementById('view-' + target).classList.add('active');
+        });
+      });
+
+      // Extract YouTube Video ID from any result link
+      function extractVideoId(url) {
+        if (!url) return null;
+        var markers = ['v=', 'youtu.be' + S, 'embed' + S, 'shorts' + S, 'live' + S];
+        for (var i = 0; i < markers.length; i++) {
+          var idx = url.indexOf(markers[i]);
+          if (idx !== -1) {
+            var id = url.slice(idx + markers[i].length, idx + markers[i].length + 11);
+            if (id.length === 11) return id;
+          }
+        }
+        return null;
+      }
+
+      function playVideo(videoId, title) {
+        player.src = H + 'www.youtube.com' + S + 'embed' + S + encodeURIComponent(videoId) + '?autoplay=1&rel=0';
+        placeholder.hidden = true;
+        player.hidden = false;
+        statusText.textContent = title ? ('Now playing: ' + title) : 'Now playing video.';
+
+        var closeBtn = document.querySelector('.gsc-results-close-btn');
+        if (closeBtn) closeBtn.click();
+      }
+
+      document.addEventListener('click', function (e) {
+        var anchor = e.target.closest('a');
+        if (!anchor) return;
+
+        var rawHref = anchor.getAttribute('data-ctorig') || anchor.href || '';
+        var videoId = extractVideoId(rawHref);
+
+        if (videoId && (anchor.closest('.gsc-results-wrapper-overlay') || anchor.closest('.gsc-control-cse'))) {
+          e.preventDefault();
+          e.stopPropagation();
+          var title = anchor.textContent.trim();
+          playVideo(videoId, title);
+        }
+      }, true);
+
+      // Direct Supabase REST API (No external CDN needed + Polling fallback)
+      var SUPABASE_URL = H + 'mifuyhjiwpeitpotifrj.supabase.co' + S + 'rest' + S + 'v1' + S + 'messages';
+      var SUPABASE_KEY = 'sb_publishable_NoalaMfAk4XrNjnAbsX_wg__W6fDA3D';
+
+      var currentUser = localStorage.getItem('ddg_username') || ('Guest_' + Math.floor(100 + Math.random() * 900));
+      localStorage.setItem('ddg_username', currentUser);
+
+      var rooms = JSON.parse(localStorage.getItem('ddg_rooms') || 'null') || [
+        { id: 'gc-main', name: '# main-gc', type: 'group' },
+        { id: 'gc-games', name: '# gaming-squad', type: 'group' }
+      ];
+      var activeRoomId = rooms[0].id;
+
+      var groupListEl = document.getElementById('group-list');
+      var dmListEl = document.getElementById('dm-list');
+      var feedEl = document.getElementById('messages-feed');
+      var titleEl = document.getElementById('active-room-title');
+      var metaEl = document.getElementById('active-room-meta');
+      var formEl = document.getElementById('chat-form');
+      var inputEl = document.getElementById('chat-input');
+      var renderedIds = new Set();
+
+      document.getElementById('current-user-label').textContent = '@' + currentUser;
+
+      function formatMsgTime(iso) {
+        var d = iso ? new Date(iso) : new Date();
+        var h = d.getHours() % 12 || 12;
+        var m = String(d.getMinutes()).padStart(2, '0');
+        return h + ':' + m + (d.getHours() >= 12 ? ' PM' : ' AM');
+      }
+
+      function renderSidebar() {
+        groupListEl.innerHTML = '';
+        dmListEl.innerHTML = '';
+        rooms.forEach(function (room) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'room-item' + (room.id === activeRoomId ? ' active' : '');
+          btn.textContent = room.name;
+          btn.onclick = function () {
+            activeRoomId = room.id;
+            renderSidebar();
+            loadRoomMessages(true);
+          };
+          (room.type === 'group' ? groupListEl : dmListEl).appendChild(btn);
+        });
+      }
+
+      function appendMessage(msg) {
+        if (msg.id && renderedIds.has(msg.id)) return;
+        if (msg.id) renderedIds.add(msg.id);
+
+        var wrap = document.createElement('div');
+        wrap.className = 'msg' + (msg.sender === currentUser ? ' mine' : '');
+
+        var meta = document.createElement('div');
+        meta.className = 'msg-meta';
+        meta.textContent = msg.sender + ' • ' + formatMsgTime(msg.created_at);
+
+        var bubble = document.createElement('div');
+        bubble.className = 'msg-bubble';
+        bubble.textContent = msg.text;
+
+        wrap.appendChild(meta);
+        wrap.appendChild(bubble);
+        feedEl.appendChild(wrap);
+        feedEl.scrollTop = feedEl.scrollHeight;
+      }
+
+      async function loadRoomMessages(clearFirst) {
+        var cur = rooms.find(function (r) { return r.id === activeRoomId; });
+        titleEl.textContent = cur.name;
+        inputEl.placeholder = 'Message ' + cur.name + '...';
+
+        if (clearFirst) {
+          feedEl.innerHTML = '';
+          renderedIds.clear();
+          metaEl.textContent = 'Syncing...';
+        }
+
+        try {
+          var queryUrl = SUPABASE_URL + '?room_id=eq.' + encodeURIComponent(activeRoomId) + '&order=created_at.asc&limit=60';
+          var res = await fetch(queryUrl, {
+            method: 'GET',
+            headers: {
+              'apikey': SUPABASE_KEY,
+              'Authorization': 'Bearer ' + SUPABASE_KEY
+            }
+          });
+          if (!res.ok) {
+            var errTxt = await res.text();
+            metaEl.textContent = 'DB Error (' + res.status + '): ' + errTxt;
+            return;
+          }
+          var rows = await res.json();
+          metaEl.textContent = (cur.type === 'group' ? 'Group Chat' : 'Direct Message') + ' • Live';
+          rows.forEach(appendMessage);
+        } catch (err) {
+          metaEl.textContent = 'Network blocked: ' + err.message;
+        }
+      }
+
+      // Poll every 2.5 seconds when Chat tab is open so messages stay live even if WebSockets are blocked
+      setInterval(function () {
+        if (document.getElementById('view-chat').classList.contains('active')) {
+          loadRoomMessages(false);
+        }
+      }, 2500);
+
+      formEl.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var text = inputEl.value.trim();
+        if (!text) return;
+
+        inputEl.value = '';
+        try {
+          var res = await fetch(SUPABASE_URL, {
+            method: 'POST',
+            headers: {
+              'apikey': SUPABASE_KEY,
+              'Authorization': 'Bearer ' + SUPABASE_KEY,
+              'Content-Type': 'application/json',
+              'Prefer': 'return=representation'
+            },
+            body: JSON.stringify({
+              room_id: activeRoomId,
+              sender: currentUser,
+              text: text
+            })
+          });
+          if (!res.ok) {
+            var errTxt = await res.text();
+            metaEl.textContent = 'Send error (' + res.status + '): ' + errTxt;
+            return;
+          }
+          var inserted = await res.json();
+          if (Array.isArray(inserted)) inserted.forEach(appendMessage);
+        } catch (err) {
+          metaEl.textContent = 'Send blocked on this network: ' + err.message;
+        }
+      });
+
+      document.getElementById('new-dm-btn').onclick = function () {
+        var c = prompt('Enter friend username for DM (e.g. Alex) or #code for private Group Chat (e.g. #squad-99):');
+        if (!c || !c.trim()) return;
+        c = c.trim();
+
+        var isGroup = c.startsWith('#');
+        var roomId, roomName;
+
+        if (isGroup) {
+          var slug = c.toLowerCase().replace(/[^a-z0-9_-]/g, '');
+          if (!slug) return;
+          roomId = 'gc-' + slug;
+          roomName = '# ' + slug;
+        } else {
+          var friend = c.replace(/^@/, '').trim();
+          if (!friend) return;
+          var pair = [currentUser.toLowerCase(), friend.toLowerCase()].sort();
+          roomId = 'dm-' + pair[0] + '-' + pair[1];
+          roomName = '@ ' + friend;
+        }
+
+        if (!rooms.some(function (r) { return r.id === roomId; })) {
+          rooms.push({ id: roomId, name: roomName, type: isGroup ? 'group' : 'dm' });
+          localStorage.setItem('ddg_rooms', JSON.stringify(rooms));
+        }
+
+        activeRoomId = roomId;
+        renderSidebar();
+        loadRoomMessages(true);
+      };
+
+      document.getElementById('change-name-btn').onclick = function () {
+        var next = prompt('Choose your display name:', currentUser);
+        if (next && next.trim()) {
+          currentUser = next.trim().slice(0, 24);
+          localStorage.setItem('ddg_username', currentUser);
+          document.getElementById('current-user-label').textContent = '@' + currentUser;
+          loadRoomMessages(true);
+        }
+      };
+
+      renderSidebar();
+      loadRoomMessages(true);
+    })();
+  </script>
+  <script src="https://static.app/js/static.js" type="text/javascript"></script>
+</body>
+</html>
