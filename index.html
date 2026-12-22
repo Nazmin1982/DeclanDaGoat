@@ -733,188 +733,134 @@
       </div>
     </section>
 
-
-       <!-- MAKE SURE THIS id MATCHES YOUR ORIGINAL GAMES SECTION ID -->
-<section id="view-games" class="view" aria-label="Games">
-  <!-- 1. ACTIVE GAME PLAYER (Hidden until a game card is clicked) -->
-  <div id="portal-player-box" class="glass-panel games-card" style="display: none; text-align: center; margin-bottom: 24px;">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; flex-wrap: wrap;">
-      <button type="button" onclick="closePortalGame()" style="padding: 8px 16px; font-size: 14px; font-weight: 600; color: #fff; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); border-radius: 6px; cursor: pointer;">
-        &larr; Back to Games
-      </button>
-      <h3 id="portal-active-title" style="margin: 0; font-size: 18px;">Playing Game</h3>
-      <button type="button" onclick="portalFullscreen()" style="padding: 8px 16px; font-size: 14px; font-weight: 600; color: #fff; background: #2563eb; border: none; border-radius: 6px; cursor: pointer;">
-        &#x26F6; Fullscreen
-      </button>
-    </div>
-
-    <div id="portal-frame-wrap" style="position: relative; width: 100%; max-width: 960px; margin: 0 auto; aspect-ratio: 16 / 10; background: #000; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,0.15);">
-      <iframe
-        id="portal-playframe"
-        src=""
-        style="position: absolute; inset: 0; width: 100%; height: 100%; border: 0;"
-        scrolling="no"
-        allow="autoplay; fullscreen; pointer-lock"
-        allowfullscreen>
-      </iframe>
-    </div>
-
-    <div style="margin-top: 12px; display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap;">
-      <button type="button" onclick="portalFullscreen()" style="padding: 10px 24px; font-size: 15px; font-weight: 700; color: #fff; background: #2563eb; border: none; border-radius: 6px; cursor: pointer;">
-        &#x26F6; Fullscreen Mode
-      </button>
-      <span style="font-size: 12px; opacity: 0.75;">Tip: Press <b>Esc</b> to unlock your mouse &amp; scroll the page</span>
-    </div>
-  </div>
-
-  <!-- 2. GAME GRID -->
-  <div class="glass-panel games-card">
-    <div style="margin-bottom: 16px;">
-      <span class="games-badge">Arcade</span>
-      <h2 style="margin: 6px 0 2px;">All Games</h2>
-      <p class="games-sub" style="margin: 0;">Click any game card to play right here</p>
-    </div>
-
-    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px;">
-      <!-- CARD 1: War The Knights -->
-      <div onclick="launchPortalGame('War The Knights', 'play.', 'gamepix.com', '/war-the-knights/embed')" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; overflow: hidden; cursor: pointer;">
-        <div style="aspect-ratio: 16 / 10; background: linear-gradient(135deg, #1e293b, #0f172a); display: flex; align-items: center; justify-content: center; font-size: 36px;">
-          &#x2694;&#xFE0F;
+    <!-- GAMES TAB -->
+    <section id="view-games" class="view" aria-label="Games" style="overflow-y: auto; max-height: 100%; justify-content: flex-start;">
+      <!-- 1. ACTIVE GAME PLAYER (Hidden until a game card is clicked) -->
+      <div id="portal-player-box" class="glass-panel games-card" style="display: none; text-align: center; margin-bottom: 24px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; flex-wrap: wrap;">
+          <button type="button" onclick="closePortalGame()" style="padding: 8px 16px; font-size: 14px; font-weight: 600; color: #fff; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); border-radius: 6px; cursor: pointer;">
+            &larr; Back to Games
+          </button>
+          <h3 id="portal-active-title" style="margin: 0; font-size: 18px;">Playing Game</h3>
+          <button type="button" onclick="portalFullscreen()" style="padding: 8px 16px; font-size: 14px; font-weight: 600; color: #fff; background: #2563eb; border: none; border-radius: 6px; cursor: pointer;">
+            &#x26F6; Fullscreen
+          </button>
         </div>
-        <div style="padding: 10px 12px;">
-          <div style="font-weight: 700; font-size: 15px; margin-bottom: 4px;">War The Knights</div>
-          <div style="font-size: 12px; opacity: 0.75;">3D Action &bull; Medieval</div>
+
+        <div id="portal-frame-wrap" style="position: relative; width: 100%; max-width: 960px; margin: 0 auto; aspect-ratio: 16 / 10; background: #000; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,0.15);">
+          <iframe
+            id="portal-playframe"
+            src=""
+            style="position: absolute; inset: 0; width: 100%; height: 100%; border: 0;"
+            scrolling="no"
+            allow="autoplay; fullscreen; pointer-lock"
+            allowfullscreen>
+          </iframe>
+        </div>
+
+        <div style="margin-top: 12px; display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap;">
+          <button type="button" onclick="portalFullscreen()" style="padding: 10px 24px; font-size: 15px; font-weight: 700; color: #fff; background: #2563eb; border: none; border-radius: 6px; cursor: pointer;">
+            &#x26F6; Fullscreen Mode
+          </button>
+          <span style="font-size: 12px; opacity: 0.75;">Tip: Press <b>Esc</b> to unlock your mouse &amp; scroll the page</span>
         </div>
       </div>
 
-      <!-- CARD 2: Chess -->
-      <div onclick="alert('Custom Chess coming next!')" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; overflow: hidden; cursor: pointer;">
-        <div style="aspect-ratio: 16 / 10; background: linear-gradient(135deg, #312e81, #1e1b4b); display: flex; align-items: center; justify-content: center; font-size: 36px;">
-          &#x265F;&#xFE0F;
-        </div>
-        <div style="padding: 10px 12px;">
-          <div style="font-weight: 700; font-size: 15px; margin-bottom: 4px;">Chess Online</div>
-          <div style="font-size: 12px; opacity: 0.75;">Bots &amp; Multiplayer</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<script>
-  function launchPortalGame(title, sub, host, route) {
-    const playerBox = document.getElementById("portal-player-box");
-    const iframe = document.getElementById("portal-playframe");
-    document.getElementById("portal-active-title").textContent = title;
-    iframe.src = "https://" + sub + host + route;
-    playerBox.style.display = "block";
-    document.body.style.overflowY = "auto";
-    playerBox.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
-
-  function closePortalGame() {
-    const playerBox = document.getElementById("portal-player-box");
-    const iframe = document.getElementById("portal-playframe");
-    iframe.src = "";
-    playerBox.style.display = "none";
-  }
-
-  function portalFullscreen() {
-    const target = document.getElementById("portal-playframe");
-    if (target.requestFullscreen) {
-      target.requestFullscreen().catch(() => toggleTheatreFallback());
-    } else if (target.webkitRequestFullscreen) {
-      target.webkitRequestFullscreen();
-    } else if (target.msRequestFullscreen) {
-      target.msRequestFullscreen();
-    } else {
-      toggleTheatreFallback();
-    }
-  }
-
-  function toggleTheatreFallback() {
-    const wrap = document.getElementById("portal-frame-wrap");
-    const isExpanded = wrap.style.position === "fixed";
-    if (!isExpanded) {
-      wrap.style.position = "fixed";
-      wrap.style.inset = "0";
-      wrap.style.maxWidth = "100vw";
-      wrap.style.height = "100vh";
-      wrap.style.zIndex = "9999";
-      wrap.style.borderRadius = "0";
-    } else {
-      wrap.style.position = "relative";
-      wrap.style.inset = "";
-      wrap.style.maxWidth = "960px";
-      wrap.style.height = "";
-      wrap.style.zIndex = "";
-      wrap.style.borderRadius = "8px";
-    }
-  }
-</script>
-
-<script>
-  function launchPortalGame(title, sub, host, route) {
-    const playerBox = document.getElementById("portal-player-box");
-    const iframe = document.getElementById("portal-playframe");
-    document.getElementById("portal-active-title").textContent = title;
-    iframe.src = "https://" + sub + host + route;
-    playerBox.style.display = "block";
-    document.body.style.overflowY = "auto";
-    playerBox.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
-
-  function closePortalGame() {
-    const playerBox = document.getElementById("portal-player-box");
-    const iframe = document.getElementById("portal-playframe");
-    iframe.src = "";
-    playerBox.style.display = "none";
-  }
-
-  function portalFullscreen() {
-    const target = document.getElementById("portal-playframe");
-    if (target.requestFullscreen) {
-      target.requestFullscreen().catch(() => toggleTheatreFallback());
-    } else if (target.webkitRequestFullscreen) {
-      target.webkitRequestFullscreen();
-    } else if (target.msRequestFullscreen) {
-      target.msRequestFullscreen();
-    } else {
-      toggleTheatreFallback();
-    }
-  }
-
-  function toggleTheatreFallback() {
-    const wrap = document.getElementById("portal-frame-wrap");
-    const isExpanded = wrap.style.position === "fixed";
-    if (!isExpanded) {
-      wrap.style.position = "fixed";
-      wrap.style.inset = "0";
-      wrap.style.maxWidth = "100vw";
-      wrap.style.height = "100vh";
-      wrap.style.zIndex = "9999";
-      wrap.style.borderRadius = "0";
-    } else {
-      wrap.style.position = "relative";
-      wrap.style.inset = "";
-      wrap.style.maxWidth = "960px";
-      wrap.style.height = "";
-      wrap.style.zIndex = "";
-      wrap.style.borderRadius = "8px";
-    }
-  }
-</script>
-      
-
-
-    <section id="view-games" class="view" aria-label="Games">
+      <!-- 2. GAME GRID -->
       <div class="glass-panel games-card">
-        <span class="games-badge"> im making this w.i.p</span>
-        <h2>Games Coming Soon</h2>
-        <p class="games-sub"> noah carried in the concert</p>
+        <div style="margin-bottom: 16px;">
+          <span class="games-badge">Arcade</span>
+          <h2 style="margin: 6px 0 2px;">All Games</h2>
+          <p class="games-sub" style="margin: 0;">Click any game card to play right here</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px;">
+          <!-- CARD 1: War The Knights -->
+          <div onclick="launchPortalGame('War The Knights', 'play.', 'gamepix.com', '/war-the-knights/embed')" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; overflow: hidden; cursor: pointer;">
+            <div style="aspect-ratio: 16 / 10; background: linear-gradient(135deg, #1e293b, #0f172a); display: flex; align-items: center; justify-content: center; font-size: 36px;">
+              &#x2694;&#xFE0F;
+            </div>
+            <div style="padding: 10px 12px;">
+              <div style="font-weight: 700; font-size: 15px; margin-bottom: 4px;">War The Knights</div>
+              <div style="font-size: 12px; opacity: 0.75;">3D Action &bull; Medieval</div>
+            </div>
+          </div>
+
+          <!-- CARD 2: Chess -->
+          <div onclick="alert('Custom Chess coming next!')" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; overflow: hidden; cursor: pointer;">
+            <div style="aspect-ratio: 16 / 10; background: linear-gradient(135deg, #312e81, #1e1b4b); display: flex; align-items: center; justify-content: center; font-size: 36px;">
+              &#x265F;&#xFE0F;
+            </div>
+            <div style="padding: 10px 12px;">
+              <div style="font-weight: 700; font-size: 15px; margin-bottom: 4px;">Chess Online</div>
+              <div style="font-size: 12px; opacity: 0.75;">Bots &amp; Multiplayer</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAT TAB -->
+    <section id="view-chat" class="view" aria-label="Messages">
+      <div class="glass-panel games-card">
+        <span class="games-badge">closed</span>
+        <h2>chat temp closed</h2>
+        <p class="games-sub">will be worked on later</p>
       </div>
     </section>
   </main>
+
+  <script>
+    function launchPortalGame(title, sub, host, route) {
+      const playerBox = document.getElementById("portal-player-box");
+      const iframe = document.getElementById("portal-playframe");
+      document.getElementById("portal-active-title").textContent = title;
+      iframe.src = "https://" + sub + host + route;
+      playerBox.style.display = "block";
+      playerBox.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function closePortalGame() {
+      const playerBox = document.getElementById("portal-player-box");
+      const iframe = document.getElementById("portal-playframe");
+      iframe.src = "";
+      playerBox.style.display = "none";
+    }
+
+    function portalFullscreen() {
+      const target = document.getElementById("portal-playframe");
+      if (target.requestFullscreen) {
+        target.requestFullscreen().catch(() => toggleTheatreFallback());
+      } else if (target.webkitRequestFullscreen) {
+        target.webkitRequestFullscreen();
+      } else if (target.msRequestFullscreen) {
+        target.msRequestFullscreen();
+      } else {
+        toggleTheatreFallback();
+      }
+    }
+
+    function toggleTheatreFallback() {
+      const wrap = document.getElementById("portal-frame-wrap");
+      const isExpanded = wrap.style.position === "fixed";
+      if (!isExpanded) {
+        wrap.style.position = "fixed";
+        wrap.style.inset = "0";
+        wrap.style.maxWidth = "100vw";
+        wrap.style.height = "100vh";
+        wrap.style.zIndex = "9999";
+        wrap.style.borderRadius = "0";
+      } else {
+        wrap.style.position = "relative";
+        wrap.style.inset = "";
+        wrap.style.maxWidth = "960px";
+        wrap.style.height = "";
+        wrap.style.zIndex = "";
+        wrap.style.borderRadius = "8px";
+      }
+    }
+  </script>
+       
 
   <nav class="bottom-tabs" aria-label="Site sections">
     <button type="button" class="tab-btn active" data-target="home">Home</button>
