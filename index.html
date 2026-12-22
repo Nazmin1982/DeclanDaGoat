@@ -734,16 +734,52 @@
     </section>
 
 
-        <section id="view-chat" class="view" aria-label="Messages">
-      <div class="glass-panel games-card">
-        <span class="games-badge"> closed</span>
-        <h2> chat temp closed </h2>
-        <p class="games-sub">will be worked on later (i eat kids)</p>
-      </div>
-    </section>
+        <section id="view-games" class="view" aria-label="Games">
+  <div class="glass-panel games-card" style="text-align: center;">
+    <span class="games-badge">Featured</span>
+    <h2>War The Knights</h2>
+    <p class="games-sub">3D Medieval Action &bull; WASD to move, Click to fight</p>
 
-      </div>
-    </section>
+    <div style="position: relative; width: 100%; max-width: 960px; margin: 16px auto 0; aspect-ratio: 16 / 10; background: #000; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,0.15);">
+      <iframe 
+        id="wtk-playframe" 
+        src="" 
+        style="position: absolute; inset: 0; width: 100%; height: 100%; border: 0;" 
+        scrolling="no" 
+        allow="autoplay; fullscreen; pointer-lock" 
+        allowfullscreen>
+      </iframe>
+    </div>
+
+    <button 
+      type="button"
+      onclick="wtkFullscreen()" 
+      style="margin-top: 14px; padding: 10px 24px; font-size: 15px; font-weight: 600; color: #fff; background: #2563eb; border: none; border-radius: 6px; cursor: pointer;">
+      ⛶ Fullscreen
+    </button>
+  </div>
+</section>
+
+<script>
+  (function() {
+    const sub = "play.";
+    const host = "gamepix.com";
+    const route = "/war-the-knights/embed";
+    document.getElementById("wtk-playframe").src = "https://" + sub + host + route;
+  })();
+
+  function wtkFullscreen() {
+    const iframe = document.getElementById("wtk-playframe");
+    if (iframe.requestFullscreen) {
+      iframe.requestFullscreen();
+    } else if (iframe.webkitRequestFullscreen) {
+      iframe.webkitRequestFullscreen();
+    } else if (iframe.msRequestFullscreen) {
+      iframe.msRequestFullscreen();
+    }
+  }
+</script>
+
 
     <section id="view-games" class="view" aria-label="Games">
       <div class="glass-panel games-card">
