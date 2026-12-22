@@ -3,8 +3,6 @@
 <head>
   <meta charset="utf-8">
   <title>DeclanDaGoat.com</title>
-  <link id="tab-icon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
-
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -689,22 +687,18 @@
   <!-- Top-Right Quick Controls -->
   <div class="hud-top-right">
     <button type="button" id="weather-btn" class="mini-btn" title="Switch weather: Rain, Snow, or Clear">WEATHER: RAIN</button>
-    <button
-  type="button"
-  
-
+    <button type="button" id="panic-btn" class="mini-btn" title="Quick cloak tab title">hide</button>
+  </div>
 
   <!-- Bottom-Left Subtle Tag (elevated well above Static.app banner) -->
- 
-<div style="position: fixed; bottom: 20px; left: 20px; z-index: 9999; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(205, 211, 219, 0.58);">
-  VER 1.0
-</div>
+  <div class="hud-bottom-left">VER.1.0</div>
+
   <main>
     <section id="view-home" class="view active" aria-label="Home">
       <div class="hero-wrap">
         <h1>DeclanDaGoat.com</h1>
         <div class="hero-divider" aria-hidden="true"></div>
-        <p class="hero-tag"> # tuff tuesdays 🗿 </p>
+        <p class="hero-tag"> # tuff tuesdays🗿</p>
       </div>
     </section>
 
@@ -715,13 +709,13 @@
         </div>
 
         <div id="status-text" class="status-line">
-          mr vecchio is the tuffest.
+          mr vecchio is the tuffest
         </div>
 
         <div class="player-wrap">
           <div id="player-placeholder" class="player-placeholder">
             <span>Ali is the best sensei.</span>
-            <small> type to watch stuff bruv.</small>
+            <small> type to search up bruv.</small>
           </div>
           <iframe
             id="yt-player"
@@ -729,21 +723,23 @@
             referrerpolicy="strict-origin-when-cross-origin"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowfullscreen
-            hidden
+            hidde
           ></iframe>
         </div>
       </div>
     </section>
 
+    <section id="view-chat" class="view" aria-label="Messages">
         <section id="view-chat" class="view" aria-label="Messages">
       <div class="glass-panel games-card">
-        <span class="games-badge">closed</span>
-        <h2>chat temp closed</h2>
-        <p class="games-sub">will be worked on later (i eat kids.)</p>
+        <span class="games-badge"> closed</span>
+        <h2> chat temp closed </h2>
+        <p class="games-sub">will be worked on later (i eat kids)</p>
       </div>
     </section>
 
-
+      </div>
+    </section>
 
     <section id="view-games" class="view" aria-label="Games">
       <div class="glass-panel games-card">
@@ -1151,6 +1147,6 @@
       loadRoomMessages(true);
     })();
   </script>
-
+  <script src="https://static.app/js/static.js" type="text/javascript"></script>
 </body>
 </html>
