@@ -770,6 +770,49 @@
     </div>
 
     <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px;">
+      <section id="view-games" class="view" aria-label="Games" style="overflow-y: auto; max-height: 100%;">
+  <!-- 1. ACTIVE GAME PLAYER (Hidden until a game card is clicked) -->
+  <div id="portal-player-box" class="glass-panel games-card" style="display: none; text-align: center; margin-bottom: 24px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; flex-wrap: wrap;">
+      <button type="button" onclick="closePortalGame()" style="padding: 8px 16px; font-size: 14px; font-weight: 600; color: #fff; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); border-radius: 6px; cursor: pointer;">
+        &larr; Back to Games
+      </button>
+      <h3 id="portal-active-title" style="margin: 0; font-size: 18px;">Playing Game</h3>
+      <button type="button" onclick="portalFullscreen()" style="padding: 8px 16px; font-size: 14px; font-weight: 600; color: #fff; background: #2563eb; border: none; border-radius: 6px; cursor: pointer;">
+        &#x26F6; Fullscreen
+      </button>
+    </div>
+
+    <div id="portal-frame-wrap" style="position: relative; width: 100%; max-width: 960px; margin: 0 auto; aspect-ratio: 16 / 10; background: #000; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,0.15);">
+      <iframe
+        id="portal-playframe"
+        src=""
+        style="position: absolute; inset: 0; width: 100%; height: 100%; border: 0;"
+        scrolling="no"
+        allow="autoplay; fullscreen; pointer-lock"
+        allowfullscreen>
+      </iframe>
+    </div>
+
+    <div style="margin-top: 12px; display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap;">
+      <button type="button" onclick="portalFullscreen()" style="padding: 10px 24px; font-size: 15px; font-weight: 700; color: #fff; background: #2563eb; border: none; border-radius: 6px; cursor: pointer;">
+        &#x26F6; Fullscreen Mode
+      </button>
+      <span style="font-size: 12px; opacity: 0.75;">Tip: Press <b>Esc</b> to unlock your mouse &amp; scroll the page</span>
+    </div>
+  </div>
+
+  <!-- 2. GAME GRID (Compact cards like PacoGames / Playgama) -->
+  <div class="glass-panel games-card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+      <div>
+        <span class="games-badge">Arcade</span>
+        <h2 style="margin: 6px 0 2px;">All Games</h2>
+        <p class="games-sub" style="margin: 0;">Click any game card to play right here</p>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px;">
       
       <!-- CARD 1: War The Knights -->
       <div onclick="launchPortalGame('War The Knights', 'play.', 'gamepix.com', '/war-the-knights/embed')" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; overflow: hidden; cursor: pointer; transition: transform 0.15s ease;">
@@ -793,7 +836,7 @@
         </div>
       </div>
 
-      <!-- CARD 3: Empty Slot Template (Duplicate this block to add more games!) -->
+      <!-- CARD 3: Empty Slot Template -->
       <div style="background: rgba(255,255,255,0.03); border: 1px dashed rgba(255,255,255,0.18); border-radius: 10px; overflow: hidden; opacity: 0.6;">
         <div style="aspect-ratio: 16 / 10; display: flex; align-items: center; justify-content: center; font-size: 28px;">
           +
@@ -815,27 +858,52 @@
     document.getElementById("portal-active-title").textContent = title;
     iframe.src = "https://" + sub + host + route;
     playerBox.style.display = "block";
+    document.body.style.overflowY = "auto";
     playerBox.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function closePortalGame() {
     const playerBox = document.getElementById("portal-player-box");
     const iframe = document.getElementById("portal-playframe");
-    iframe.src = ""; // Stops game audio when closed
+    iframe.src = "";
     playerBox.style.display = "none";
   }
 
   function portalFullscreen() {
-    const iframe = document.getElementById("portal-playframe");
-    if (iframe.requestFullscreen) {
-      iframe.requestFullscreen();
-    } else if (iframe.webkitRequestFullscreen) {
-      iframe.webkitRequestFullscreen();
-    } else if (iframe.msRequestFullscreen) {
-      iframe.msRequestFullscreen();
+    const target = document.getElementById("portal-playframe");
+    if (target.requestFullscreen) {
+      target.requestFullscreen().catch(() => toggleTheatreFallback());
+    } else if (target.webkitRequestFullscreen) {
+      target.webkitRequestFullscreen();
+    } else if (target.msRequestFullscreen) {
+      target.msRequestFullscreen();
+    } else {
+      toggleTheatreFallback();
+    }
+  }
+
+  function toggleTheatreFallback() {
+    const wrap = document.getElementById("portal-frame-wrap");
+    const isExpanded = wrap.style.position === "fixed";
+    if (!isExpanded) {
+      wrap.style.position = "fixed";
+      wrap.style.inset = "0";
+      wrap.style.maxWidth = "100vw";
+      wrap.style.height = "100vh";
+      wrap.style.zIndex = "9999";
+      wrap.style.borderRadius = "0";
+    } else {
+      wrap.style.position = "relative";
+      wrap.style.inset = "";
+      wrap.style.maxWidth = "960px";
+      wrap.style.height = "";
+      wrap.style.zIndex = "";
+      wrap.style.borderRadius = "8px";
     }
   }
 </script>
+      
+
 
     <section id="view-games" class="view" aria-label="Games">
       <div class="glass-panel games-card">
