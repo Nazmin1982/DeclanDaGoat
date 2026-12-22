@@ -687,7 +687,7 @@
   <!-- Top-Right Quick Controls -->
   <div class="hud-top-right">
     <button type="button" id="weather-btn" class="mini-btn" title="Switch weather: Rain, Snow, or Clear">WEATHER: RAIN</button>
-    <button type="button" id="panic-btn" class="mini-btn" title="Quick cloak tab title">hide</button>
+    <button type="button" id="panic-btn" class="mini-btn" title="Quick cloak tab title">cloak (beta)</button>
   </div>
 
   <!-- Bottom-Left Subtle Tag (elevated well above Static.app banner) -->
@@ -782,7 +782,7 @@
         cloaked = !cloaked;
         if (cloaked) {
           document.title = 'Home - Classroom';
-          panicBtn.textContent = 'UNCLOAK';
+          panicBtn.textContent = 'uncloak';
           panicBtn.classList.add('active');
         } else {
           document.title = 'DeclanDaGoat.com';
