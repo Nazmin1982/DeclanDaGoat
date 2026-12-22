@@ -691,26 +691,7 @@
     <button type="button" id="weather-btn" class="mini-btn" title="Switch weather: Rain, Snow, or Clear">WEATHER: RAIN</button>
     <button
   type="button"
-  id="panic-btn"
-  class="mini-btn"
-  onclick="
-    var icon = document.getElementById('tab-icon');
-    var cloaked = this.dataset.cloaked === 'true';
-    if (!cloaked) {
-      document.title = 'Home - Classroom';
-      icon.href = 'https://gstatic.com';
-      this.textContent = 'UNCLOAK';
-      this.classList.add('active');
-      this.dataset.cloaked = 'true';
-    } else {
-      document.title = 'DeclanDaGoat.com';
-      icon.href = 'data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎮</text></svg>';
-      this.textContent = 'hide';
-      this.classList.remove('active');
-      this.dataset.cloaked = 'false';
-    }
-  "
->hide</button>
+  
 
 
   <!-- Bottom-Left Subtle Tag (elevated well above Static.app banner) -->
