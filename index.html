@@ -686,6 +686,7 @@
 
   <!-- Top-Right Quick Controls -->
   <div class="hud-top-right">
+    <button type="button" id="theme-btn" title="Switch background color">THEME: SLATE</button>
     <button type="button" id="weather-btn" class="mini-btn" title="Switch weather: Rain, Snow, or Clear">WEATHER: RAIN</button>
     <button type="button" id="panic-btn" class="mini-btn" title="Quick cloak tab title">cloak (beta)</button>
   </div>
@@ -816,7 +817,25 @@
           wobbleSpeed: 0.012 + Math.random() * 0.02,
           a: 0.25 + z * 0.55
         };
-      }
+      });
+          // Background Theme Switcher SLATE -> PITCH -> ABYSS -> FOREST
+      var themeBtn = document.getElementById('theme-btn');
+      var themes = [
+        { name: 'THEME: SLATE', top: '#2d3238', bottom: '#121417' },
+        { name: 'THEME: PITCH', top: '#14171a', bottom: '#07080a' },
+        { name: 'THEME: ABYSS', top: '#152238', bottom: '#080d17' },
+        { name: 'THEME: FOREST', top: '#14261c', bottom: '#08100c' }
+      ];
+      var themeIdx = 0;
+
+      themeBtn.addEventListener('click', function () {
+        themeIdx = (themeIdx + 1) % themes.length;
+        var t = themes[themeIdx];
+        document.documentElement.style.setProperty('--top', t.top);
+        document.documentElement.style.setProperty('--bottom', t.bottom);
+        themeBtn.textContent = t.name;
+      });
+
 
       function makeRain(anywhere) {
         var z = Math.random();
