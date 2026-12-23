@@ -691,7 +691,15 @@
     <button type="button" id="weather-btn" class="mini-btn" title="Switch weather: Rain, Snow, or Clear">WEATHER: RAIN</button>
     <button type="button" id="panic-btn" class="mini-btn" title="Quick cloak tab title">cloak (beta)</button>
   </div>
-
+  
+ <div id="updates-box" class="glass-panel" style="display:none; position:fixed; top:3.8rem; right:1.25rem; width:min(320px, 90vw); z-index:9999; text-align:left;">
+    <div style="font-family:'Unbounded',sans-serif; font-size:0.85rem; margin-bottom:8px;">UPDATE LOG // V1.0</div>
+    <ul style="margin:0; padding-left:16px; font-size:0.8rem; line-height:1.6; color:rgba(241,243,245,0.88);">
+      <li>Launched DeclanDaGoat.com</li>
+      <li>Added Chess 1v1 Arena (400 Elo + Chat)</li>
+      <li>Added Games Arcade &amp; Fullscreen</li>
+    </ul>
+  </div>
   <!-- Bottom-Left Subtle Tag (elevated well above Static.app banner) -->
 <div style="position: fixed; bottom: 20px; left: 20px; z-index: 9999; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(205, 211, 219, 0.58);">
  VER. 1.0
@@ -1152,19 +1160,14 @@
 // Update Log Toggle
 var updatesBtn = document.getElementById('updates-btn');
 var updatesBox = document.getElementById('updates-box');
-updatesBtn.addEventListener('click', function () {
-  var isOpen = updatesBox.style.display === 'block';
-  updatesBox.style.display = isOpen ? 'none' : 'block';
-  updatesBtn.classList.toggle('active', !isOpen);
-  <div id="updates-box" class="glass-panel" style="display:none; position:fixed; top:3.8rem; right:1.25rem; width:min(320px, 90vw); z-index:9999; text-align:left;">
-    <div style="font-family:'Unbounded',sans-serif; font-size:0.85rem; margin-bottom:8px;">UPDATE LOG // V1.0</div>
-    <ul style="margin:0; padding-left:16px; font-size:0.8rem; line-height:1.6; color:rgba(241,243,245,0.88);">
-      <li>Launched DeclanDaGoat.com</li>
-      <li>Added Chess 1v1 Arena (400 Elo + Chat)</li>
-      <li>Added Games Arcade &amp; Fullscreen</li>
-    </ul>
-  </div>
-});
+if (updatesBtn && updatesBox) {
+  updatesBtn.addEventListener('click', function () {
+    var isOpen = updatesBox.style.display === 'block';
+    updatesBox.style.display = isOpen ? 'none' : 'block';
+    updatesBtn.classList.toggle('active', !isOpen);
+  });
+}
+
 
       // Tab Cloak Toggle
       var panicBtn = document.getElementById('panic-btn');
