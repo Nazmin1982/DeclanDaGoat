@@ -703,6 +703,74 @@
   <!-- Bottom-Left Subtle Tag (elevated well above Static.app banner) -->
 <div style="position: fixed; bottom: 20px; left: 20px; z-index: 9999; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(205, 211, 219, 0.58);">
  VER. 1.0
+<!-- WEBSITE CLOSED OVERLAY -->
+<div id="site-lock-screen" style="
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  background: linear-gradient(180deg, #1b1e23, #0c0e11);
+  color: #f1f3f5;
+  font-family: system-ui, -apple-system, sans-serif;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 28px 20px;
+  text-align: center;
+">
+  <!-- TOP TEXT -->
+  <div id="lock-top-text" style="
+    font-family: monospace;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    opacity: 0.75;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.05);
+    padding: 6px 14px;
+    border-radius: 99px;
+  ">
+    yo ts is being worked on u dingdongs get out-
+  </div>
+
+  <!-- CENTER MESSAGE -->
+  <div>
+    <h1 style="
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      letter-spacing: 0.04em;
+      font-weight: 800;
+    ">
+      Website Closed (for now)
+    </h1>
+  </div>
+
+  <!-- BOTTOM TEXT -->
+  <div id="lock-bottom-text" style="
+    font-family: monospace;
+    font-size: 13px;
+    opacity: 0.65;
+    max-width: 500px;
+  ">
+    This will be open on Dec. 25 for christmas the closed again until Jan. 5
+  </div>
+</div>
+
+<script>
+  (function() {
+    const SITE_LOCKED = true; // Change to false when ready to reopen
+    const screen = document.getElementById("site-lock-screen");
+    if (!SITE_LOCKED && screen) {
+      screen.remove();
+      return;
+    }
+    // Optional Dev Bypass: Press Ctrl + Shift + U to unlock for yourself while testing
+    window.addEventListener("keydown", function(e) {
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "u") {
+        if (screen) screen.remove();
+      }
+    });
+  })();
+</script>
 </div>
 
 
