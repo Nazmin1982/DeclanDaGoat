@@ -686,6 +686,7 @@
 
   <!-- Top-Right Quick Controls -->
   <div class="hud-top-right">
+    <button type="button" id="updates-btn" class="mini-btn" onclick="document.getElementById('update-log-modal').style.display='flex'" title="Update Log">UPDATES</button>
     <button type="button" id="theme-btn" class="mini-btn" title= "Switch theme: SLATE, PITCH, ABYSS, FOREST"> THEME: SLATE</button>
     <button type="button" id="weather-btn" class="mini-btn" title="Switch weather: Rain, Snow, or Clear">WEATHER: RAIN</button>
     <button type="button" id="panic-btn" class="mini-btn" title="Quick cloak tab title">cloak (beta)</button>
@@ -1148,6 +1149,22 @@
       }
       updateClock();
       setInterval(updateClock, 15000);
+// Update Log Toggle
+var updatesBtn = document.getElementById('updates-btn');
+var updatesBox = document.getElementById('updates-box');
+updatesBtn.addEventListener('click', function () {
+  var isOpen = updatesBox.style.display === 'block';
+  updatesBox.style.display = isOpen ? 'none' : 'block';
+  updatesBtn.classList.toggle('active', !isOpen);
+  <div id="updates-box" class="glass-panel" style="display:none; position:fixed; top:3.8rem; right:1.25rem; width:min(320px, 90vw); z-index:9999; text-align:left;">
+    <div style="font-family:'Unbounded',sans-serif; font-size:0.85rem; margin-bottom:8px;">UPDATE LOG // V1.0</div>
+    <ul style="margin:0; padding-left:16px; font-size:0.8rem; line-height:1.6; color:rgba(241,243,245,0.88);">
+      <li>Launched DeclanDaGoat.com</li>
+      <li>Added Chess 1v1 Arena (400 Elo + Chat)</li>
+      <li>Added Games Arcade &amp; Fullscreen</li>
+    </ul>
+  </div>
+});
 
       // Tab Cloak Toggle
       var panicBtn = document.getElementById('panic-btn');
