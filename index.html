@@ -1560,131 +1560,372 @@ if (updatesBtn && updatesBox) {
       loadRoomMessages(true);
     })();
   </script>
-  <xmp id="chess-code" hidden>
- <!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <title>DeclanDaGoat Chess</title>
+  <div id="ddg-chess-app">
   <style>
-    :root { --sq-l:#cbd5e1; --sq-d:#475569; --sq-hi:rgba(163,230,53,0.55); }
-    body.theme-green { --sq-l:#ebecd0; --sq-d:#739552; --sq-hi:rgba(245,246,130,0.65); }
-    body.theme-neon  { --sq-l:#334155; --sq-d:#0f172a; --sq-hi:rgba(56,189,248,0.55); }
-    * { box-sizing:border-box; }
-    body { margin:0; min-height:100vh; background:linear-gradient(180deg,#2d3238,#121417); color:#f1f3f5; font-family:system-ui,sans-serif; display:flex; align-items:center; justify-content:center; padding:14px; }
-    .glass { width:min(850px,100%); padding:18px; border-radius:18px; background:linear-gradient(145deg,rgba(255,255,255,0.07),rgba(18,20,23,0.84)); border:1px solid rgba(205,211,219,0.16); backdrop-filter:blur(14px); text-align:center; }
-    .hdr { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; padding-bottom:10px; border-bottom:1px solid rgba(205,211,219,0.12); }
-    .hdr h2 { margin:0; font-size:1.1rem; letter-spacing:0.04em; }
-    .elo { font-family:monospace; font-size:12px; background:rgba(163,230,53,0.12); border:1px solid rgba(163,230,53,0.35); padding:4px 12px; border-radius:99px; color:#d9f99d; }
-    .bar { display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap; justify-content:center; }
-    button, input { padding:7px 11px; border-radius:9px; border:1px solid rgba(205,211,219,0.2); background:rgba(12,14,17,0.72); color:#fff; font-family:monospace; font-weight:700; font-size:12px; }
-    button { background:rgba(255,255,255,0.1); cursor:pointer; } button:hover { background:rgba(255,255,255,0.2); }
-    .btn-qm { background:#2563eb; border-color:#3b82f6; } .btn-res { background:rgba(239,68,68,0.2); border-color:rgba(239,68,68,0.45); color:#fca5a5; }
-    .main { display:flex; gap:14px; flex-wrap:wrap; justify-content:center; }
-    #board { display:grid; grid-template-columns:repeat(8,52px); grid-template-rows:repeat(8,52px); border-radius:10px; overflow:hidden; border:2px solid rgba(205,211,219,0.22); user-select:none; }
-    .sq { position:relative; display:flex; align-items:center; justify-content:center; cursor:pointer; }
-    .l { background:var(--sq-l); } .d { background:var(--sq-d); } .sel, .last { box-shadow:inset 0 0 0 50px var(--sq-hi); } .chk { background:#dc2626 !important; }
-    .piece { width:84%; height:84%; cursor:grab; z-index:2; filter:drop-shadow(0 2px 3px rgba(0,0,0,0.45)); }
-    .dot { position:absolute; width:26%; height:26%; border-radius:50%; background:rgba(0,0,0,0.28); pointer-events:none; z-index:3; }
-    .ring { position:absolute; width:82%; height:82%; border-radius:50%; border:4px solid rgba(239,68,68,0.75); pointer-events:none; z-index:3; }
-    .chat { width:235px; height:416px; background:rgba(12,14,17,0.62); border-radius:12px; display:flex; flex-direction:column; border:1px solid rgba(205,211,219,0.14); text-align:left; }
-    .log { flex:1; padding:8px; overflow-y:auto; font-size:12px; font-family:monospace; display:flex; flex-direction:column; gap:5px; }
-    .cin { display:flex; border-top:1px solid rgba(205,211,219,0.12); } .cin input { flex:1; border:none; border-radius:0 0 0 12px; font-weight:500; } .cin button { border-radius:0 0 12px 0; border:none; background:#2563eb; }
+    #ddg-chess-app {
+      --sq-l: #cbd5e1;
+      --sq-d: #475569;
+      --sq-hi: rgba(163, 230, 53, 0.55);
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 850px;
+      margin: 20px auto;
+      padding: 18px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #2d3238, #121417);
+      border: 1px solid rgba(205, 211, 219, 0.16);
+      color: #f1f3f5;
+      font-family: system-ui, -apple-system, sans-serif;
+      text-align: center;
+    }
+    #ddg-chess-app * { box-sizing: border-box; }
+    #ddg-chess-app.theme-green { --sq-l: #ebecd0; --sq-d: #739552; --sq-hi: rgba(245, 246, 130, 0.65); }
+    #ddg-chess-app.theme-neon { --sq-l: #334155; --sq-d: #0f172a; --sq-hi: rgba(56, 189, 248, 0.55); }
+    #ddg-chess-app .hdr {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 8px; margin-bottom: 10px; padding-bottom: 10px;
+      border-bottom: 1px solid rgba(205, 211, 219, 0.12);
+    }
+    #ddg-chess-app .hdr h2 { margin: 0; font-size: 1.1rem; letter-spacing: 0.04em; color: #f1f3f5; }
+    #ddg-chess-app .elo {
+      font-family: monospace; font-size: 12px; background: rgba(163, 230, 53, 0.12);
+      border: 1px solid rgba(163, 230, 53, 0.35); padding: 4px 12px; border-radius: 99px; color: #d9f99d;
+    }
+    #ddg-chess-app .bar { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; justify-content: center; }
+    #ddg-chess-app button, #ddg-chess-app input {
+      padding: 7px 11px; border-radius: 9px; border: 1px solid rgba(205, 211, 219, 0.2);
+      background: rgba(12, 14, 17, 0.72); color: #fff; font-family: monospace;
+      font-weight: 700; font-size: 12px; line-height: normal;
+    }
+    #ddg-chess-app button { background: rgba(255, 255, 255, 0.1); cursor: pointer; }
+    #ddg-chess-app button:hover { background: rgba(255, 255, 255, 0.2); }
+    #ddg-chess-app .btn-qm { background: #2563eb; border-color: #3b82f6; }
+    #ddg-chess-app .btn-res { background: rgba(239, 68, 68, 0.2); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+    #ddg-chess-app .main { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+    #ddg-chess-app #ddg-board {
+      display: grid; grid-template-columns: repeat(8, 52px); grid-template-rows: repeat(8, 52px);
+      border-radius: 10px; overflow: hidden; border: 2px solid rgba(205, 211, 219, 0.22); user-select: none;
+    }
+    #ddg-chess-app .sq { position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    #ddg-chess-app .l { background: var(--sq-l); }
+    #ddg-chess-app .d { background: var(--sq-d); }
+    #ddg-chess-app .sel, #ddg-chess-app .last { box-shadow: inset 0 0 0 50px var(--sq-hi); }
+    #ddg-chess-app .chk { background: #dc2626 !important; }
+    #ddg-chess-app .piece { width: 84%; height: 84%; cursor: grab; z-index: 2; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.45)); }
+    #ddg-chess-app .dot { position: absolute; width: 26%; height: 26%; border-radius: 50%; background: rgba(0,0,0,0.28); pointer-events: none; z-index: 3; }
+    #ddg-chess-app .ring { position: absolute; width: 82%; height: 82%; border-radius: 50%; border: 4px solid rgba(239,68,68,0.75); pointer-events: none; z-index: 3; }
+    #ddg-chess-app .chat {
+      width: 235px; height: 416px; background: rgba(12, 14, 17, 0.62); border-radius: 12px;
+      display: flex; flex-direction: column; border: 1px solid rgba(205, 211, 219, 0.14); text-align: left;
+    }
+    #ddg-chess-app .log {
+      flex: 1; padding: 8px; overflow-y: auto; font-size: 12px; font-family: monospace;
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    #ddg-chess-app .cin { display: flex; border-top: 1px solid rgba(205, 211, 219, 0.12); }
+    #ddg-chess-app .cin input { flex: 1; border: none; border-radius: 0 0 0 12px; font-weight: 500; min-width: 0; }
+    #ddg-chess-app .cin button { border-radius: 0 0 12px 0; border: none; background: #2563eb; }
   </style>
-</head>
-<body>
-  <div class="glass">
-    <div class="hdr"><h2>CHESS // 1V1 ARENA</h2><div id="eloBanner" class="elo">Your Elo: 400</div></div>
-    <div id="status" style="font-family:monospace; font-size:12px; margin-bottom:10px; color:#dfe4ea;">Loading...</div>
-    <div class="bar">
-      <button class="btn-qm" onclick="quickMatch()">&#9889; Quick Match</button>
-      <button onclick="hostGame()">Host</button>
-      <input id="codeInput" maxlength="4" placeholder="CODE" style="width:66px; text-transform:uppercase; text-align:center;">
-      <button onclick="joinGame()">Join</button>
-      <button id="themeBtn" onclick="cycleTheme()">Board: Slate</button>
-      <button class="btn-res" onclick="resignGame()">&#127987; Resign</button>
-      <button onclick="resetGame()">Rematch</button>
-    </div>
-    <div class="main">
-      <div id="board"></div>
-      <div class="chat">
-        <div style="padding:7px 10px; font-family:monospace; font-weight:700; font-size:11px; border-bottom:1px solid rgba(205,211,219,0.12);">MATCH CHAT</div>
-        <div id="chatLog" class="log"><span style="opacity:.55">Queue up or enter a code!</span></div>
-        <form class="cin" onsubmit="sendChat(event)"><input id="chatMsg" placeholder="Say gg..."><button>Send</button></form>
-      </div>
+
+  <div class="hdr">
+    <h2>CHESS // 1V1 ARENA</h2>
+    <div id="ddg-eloBanner" class="elo">Your Elo: 400</div>
+  </div>
+  <div id="ddg-status" style="font-family:monospace; font-size:12px; margin-bottom:10px; color:#dfe4ea;">Loading libraries...</div>
+  <div class="bar">
+    <button type="button" class="btn-qm" id="ddg-btn-qm">⚡ Quick Match</button>
+    <button type="button" id="ddg-btn-host">Host</button>
+    <input id="ddg-codeInput" maxlength="4" placeholder="CODE" style="width:66px; text-transform:uppercase; text-align:center;">
+    <button type="button" id="ddg-btn-join">Join</button>
+    <button type="button" id="ddg-themeBtn">Board: Slate</button>
+    <button type="button" class="btn-res" id="ddg-btn-res">🏳 Resign</button>
+    <button type="button" id="ddg-btn-rst">Rematch</button>
+  </div>
+  <div class="main">
+    <div id="ddg-board"></div>
+    <div class="chat">
+      <div style="padding:7px 10px; font-family:monospace; font-weight:700; font-size:11px; border-bottom:1px solid rgba(205,211,219,0.12);">MATCH CHAT</div>
+      <div id="ddg-chatLog" class="log"><span style="opacity:.55">Queue up or enter a code!</span></div>
+      <form class="cin" id="ddg-chatForm">
+        <input id="ddg-chatMsg" placeholder="Say gg...">
+        <button type="submit">Send</button>
+      </form>
     </div>
   </div>
+
+  <script src="https://cloudflare.com"></script>
+  <script src="https://unpkg.com"></script>
   <script>
-    const load = u => new Promise(r => { const s = document.createElement("script"); s.src = u; s.onload = r; document.head.appendChild(s); });
-    const cUrl = atob("aHR0cHM6Ly9jZG5qcy5jbG91ZGZsYXJlLmNvbS9hamF4L2xpYnMvY2hlc3MuanMvMC4xMC4zL2NoZXNzLm1pbi5qcw==");
-    const pUrl = atob("aHR0cHM6Ly91bnBrZy5jb20vcGVlcmpzQDEuNS40L2Rpc3QvcGVlcmpzLm1pbi5qcw==");
-    const wBase = atob("aHR0cHM6Ly91cGxvYWQud2lraW1lZGlhLm9yZy93aWtpcGVkaWEvY29tbW9ucy8=");
-    const SVG = { wp:"4/45/Chess_plt45.svg", wn:"7/70/Chess_nlt45.svg", wb:"b/b1/Chess_blt45.svg", wr:"7/72/Chess_rlt45.svg", wq:"1/15/Chess_qlt45.svg", wk:"4/42/Chess_klt45.svg", bp:"c/c7/Chess_pdt45.svg", bn:"e/ef/Chess_ndt45.svg", bb:"9/98/Chess_bdt45.svg", br:"f/ff/Chess_rdt45.svg", bq:"4/47/Chess_qdt45.svg", bk:"f/f0/Chess_kdt45.svg" };
+    (function() {
+      const root = document.getElementById("ddg-chess-app");
+      const $ = id => document.getElementById(id);
+      const wBase = "https://wikimedia.org";
+      const SVG = {
+        wp:"4/45/Chess_plt45.svg", wn:"7/70/Chess_nlt45.svg", wb:"b/b1/Chess_blt45.svg",
+        wr:"7/72/Chess_rlt45.svg", wq:"1/15/Chess_qlt45.svg", wk:"4/42/Chess_klt45.svg",
+        bp:"c/c7/Chess_pdt45.svg", bn:"e/ef/Chess_ndt45.svg", bb:"9/98/Chess_bdt45.svg",
+        br:"f/ff/Chess_rdt45.svg", bq:"4/47/Chess_qdt45.svg", bk:"f/f0/Chess_kdt45.svg"
+      };
 
-    let game, me = null, sel = null, hints = new Array(), last = null, peer = null, conn = null, over = false, tIdx = 0;
-    let myElo = parseInt(localStorage.getItem("ddg_elo_400") || "400", 10), oppElo = 400;
-    const files = "abcdefgh", ranks = "87654321", LOBBY = "ddg-chess-qm-1", TH = ["", "theme-green", "theme-neon"], TN = ["Slate", "Green", "Neon"];
+      let game, me = null, sel = null, hints = [], last = null, peer = null, conn = null, over = false, tIdx = 0;
+      let myElo = 400, oppElo = 400;
+      try { myElo = parseInt(localStorage.getItem("ddg_elo_400") || "400", 10); } catch (e) {}
 
-    function cycleTheme() { document.body.classList.remove("theme-green","theme-neon"); tIdx = (tIdx + 1) % 3; if (TH.at(tIdx)) document.body.classList.add(TH.at(tIdx)); document.getElementById("themeBtn").textContent = "Board: " + TN.at(tIdx); }
-    function updElo(d) { document.getElementById("eloBanner").textContent = "Your Elo: " + myElo + (d ? " (" + (d > 0 ? "+" + d : d) + ")" : "") + (conn && conn.open ? " | Opp: " + oppElo : ""); }
-    updElo();
-    function calcElo(sc) { if (over || !conn || !conn.open) return; over = true; const dt = Math.round(32 * (sc - 1 / (1 + Math.pow(10, (oppElo - myElo) / 400)))); myElo = Math.max(100, myElo + dt); localStorage.setItem("ddg_elo_400", myElo); updElo(dt); }
+      const files = "abcdefgh", ranks = "87654321", LOBBY = "ddg-chess-qm-lobby-v2";
+      const TH = ["", "theme-green", "theme-neon"], TN = ["Slate", "Green", "Neon"];
 
-    Promise.all([load(cUrl), load(pUrl)]).then(() => { game = new Chess(); setSt("Click Quick Match or Host/Join"); draw(); });
-    function setSt(t) { document.getElementById("status").textContent = t; }
-    function selSq(sq) { const p = game.get(sq); if (p && p.color === me) { sel = sq; hints = game.moves({ square: sq, verbose: true }); } else { sel = null; hints = new Array(); } }
-
-    function tryMove(from, to) {
-      if (over || !conn || !conn.open || game.turn() !== me || game.game_over()) return false;
-      if (game.moves({ square: from, verbose: true }).some(m => m.to === to)) { last = game.move({ from: from, to: to, promotion: 'q' }); sel = null; hints = new Array(); draw(); updTxt(); conn.send({ move: last }); return true; }
-      return false;
-    }
-
-    function draw() {
-      const box = document.getElementById("board"); box.innerHTML = "";
-      const fL = me === 'b' ? "hgfedcba" : files, rL = me === 'b' ? "12345678" : ranks;
-      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
-        const sq = fL.charAt(c) + rL.charAt(r), div = document.createElement("div");
-        div.className = "sq " + ((files.indexOf(fL.charAt(c)) + ranks.indexOf(rL.charAt(r))) % 2 === 0 ? "l" : "d");
-        if (sel === sq) div.classList.add("sel");
-        if (last && (last.from === sq || last.to === sq)) div.classList.add("last");
-        div.ondragover = e => e.preventDefault();
-        div.ondrop = e => { e.preventDefault(); const f = e.dataTransfer.getData("text/plain"); if (f && f !== sq && !tryMove(f, sq)) { sel = null; hints = new Array(); draw(); } };
-        const p = game.get(sq);
-        if (p) {
-          if (p.type === 'k' && p.color === game.turn() && game.in_check()) div.classList.add("chk");
-          const img = document.createElement("img"); img.className = "piece"; img.src = wBase + SVG[p.color + p.type];
-          img.draggable = !over && p.color === me && conn && conn.open && game.turn() === me;
-          if (img.draggable) img.ondragstart = e => { e.dataTransfer.setData("text/plain", sq); selSq(sq); setTimeout(() => { document.querySelectorAll(".dot,.ring").forEach(x => x.remove()); hints.forEach(m => { const t = box.children.item(rL.indexOf(m.to.charAt(1))*8 + fL.indexOf(m.to.charAt(0))); if (t) { const d = document.createElement("div"); d.className = m.captured ? "ring" : "dot"; t.appendChild(d); } }); }, 0); };
-          div.appendChild(img);
-        }
-        const h = hints.find(m => m.to === sq);
-        if (h) { const d = document.createElement("div"); d.className = h.captured ? "ring" : "dot"; div.appendChild(d); }
-        div.onclick = () => { if (!over && conn && conn.open && game.turn() === me && !game.game_over()) { if (!sel || !tryMove(sel, sq)) { selSq(sq); draw(); } } };
-        box.appendChild(div);
+      function setSt(t) { $("ddg-status").textContent = t; }
+      function updElo(d) {
+        $("ddg-eloBanner").textContent = "Your Elo: " + myElo + (d ? " (" + (d > 0 ? "+" + d : d) + ")" : "") + (conn && conn.open ? " | Opp: " + oppElo : "");
       }
-    }
+      function calcElo(sc) {
+        if (over || !conn || !conn.open) return;
+        over = true;
+        const dt = Math.round(32 * (sc - 1 / (1 + Math.pow(10, (oppElo - myElo) / 400))));
+        myElo = Math.max(100, myElo + dt);
+        try { localStorage.setItem("ddg_elo_400", myElo); } catch (e) {}
+        updElo(dt);
+      }
 
-    function updTxt() {
-      if (game.in_checkmate()) { const w = game.turn() !== me; setSt("Checkmate! " + (w ? "You Win!" : "You Lost!")); calcElo(w ? 1 : 0); }
-      else if (game.in_draw()) { setSt("Draw!"); calcElo(0.5); }
-      else setSt(game.turn() === me ? "Your Turn (" + (me === 'w' ? "White" : "Black") + ")" : "Opponent's Turn");
-    }
+      function addChat(w, t) {
+        const l = $("ddg-chatLog"), d = document.createElement("div");
+        const b = document.createElement("b");
+        b.textContent = w + ": ";
+        d.appendChild(b);
+        d.appendChild(document.createTextNode(t));
+        l.appendChild(d);
+        l.scrollTop = l.scrollHeight;
+      }
 
-    function resignGame() { if (over || !conn || !conn.open) return; setSt("You Resigned — Opponent Wins!"); addChat("System", "You resigned."); calcElo(0); conn.send({ resign: true }); draw(); }
-    function addChat(w, t) { const l = document.getElementById("chatLog"), d = document.createElement("div"); d.innerHTML = "<b>" + w + ":</b> " + t.replace(/</g, "&lt;"); l.appendChild(d); l.scrollTop = l.scrollHeight; }
-    function sendChat(e) { e.preventDefault(); const i = document.getElementById("chatMsg"), t = i.value.trim(); if (t && conn && conn.open) { addChat("You", t); conn.send({ chat: t }); i.value = ""; } }
-    function setup() { conn.on("open", () => { conn.send({ elo: myElo }); document.getElementById("chatLog").innerHTML = ""; addChat("System", "Match live!"); updTxt(); updElo(); draw(); }); conn.on("data", d => { if (d.elo) { oppElo = d.elo; updElo(); } else if (d.resign) { setSt("Opponent Resigned — You Win!"); addChat("System", "Opponent resigned."); calcElo(1); draw(); } else if (d.reset) rstLoc(); else if (d.chat) addChat("Opp", d.chat); else if (d.move) { last = game.move(d.move); draw(); updTxt(); } }); }
-    function quickMatch() { if (!game) return; if (peer) peer.destroy(); setSt("Searching..."); peer = new Peer(LOBBY); peer.on("open", () => { me = 'w'; rstLoc(); setSt("Waiting for Player 2..."); }); peer.on("connection", c => { conn = c; setup(); }); peer.on("error", e => { if (e.type === "unavailable-id") { peer.destroy(); peer = new Peer(); peer.on("open", () => { me = 'b'; rstLoc(); conn = peer.connect(LOBBY); setup(); }); } }); }
-    function hostGame() { if (!game) return; if (peer) peer.destroy(); const c = Math.random().toString(36).substring(2, 6).toUpperCase(); peer = new Peer("ddg-" + c); peer.on("open", () => { me = 'w'; rstLoc(); setSt("Code: " + c); }); peer.on("connection", x => { conn = x; setup(); }); }
-    function joinGame() { const c = document.getElementById("codeInput").value.trim().toUpperCase(); if (!game || c.length !== 4) return; if (peer) peer.destroy(); peer = new Peer(); peer.on("open", () => { me = 'b'; rstLoc(); conn = peer.connect("ddg-" + c); setup(); }); }
-    function rstLoc() { game.reset(); sel = null; hints = new Array(); last = null; over = false; updElo(); draw(); }
-    function resetGame() { rstLoc(); updTxt(); if (conn && conn.open) conn.send({ reset: true }); }
-  </script>
-</body>
-</html>
-</xmp>
+      function selSq(sq) {
+        const p = game.get(sq);
+        if (p && p.color === me) {
+          sel = sq;
+          hints = game.moves({ square: sq, verbose: true });
+        } else {
+          sel = null;
+          hints = [];
+        }
+      }
 
+      function tryMove(from, to) {
+        if (over || !conn || !conn.open || game.turn() !== me || game.game_over()) return false;
+        if (game.moves({ square: from, verbose: true }).some(m => m.to === to)) {
+          last = game.move({ from: from, to: to, promotion: 'q' });
+          sel = null;
+          hints = [];
+          draw();
+          updTxt();
+          conn.send({ move: last });
+          return true;
+        }
+        return false;
+      }
+
+      function draw() {
+        const box = $("ddg-board");
+        box.innerHTML = "";
+        const fL = me === 'b' ? "hgfedcba" : files, rL = me === 'b' ? "12345678" : ranks;
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            const sq = fL.charAt(c) + rL.charAt(r), div = document.createElement("div");
+            div.className = "sq " + ((files.indexOf(fL.charAt(c)) + ranks.indexOf(rL.charAt(r))) % 2 === 0 ? "l" : "d");
+            if (sel === sq) div.classList.add("sel");
+            if (last && (last.from === sq || last.to === sq)) div.classList.add("last");
+
+            div.ondragover = e => e.preventDefault();
+            div.ondrop = e => {
+              e.preventDefault();
+              const f = e.dataTransfer.getData("text/plain");
+              if (f && f !== sq && !tryMove(f, sq)) { sel = null; hints = []; draw(); }
+            };
+
+            const p = game.get(sq);
+            if (p) {
+              if (p.type === 'k' && p.color === game.turn() && game.in_check()) div.classList.add("chk");
+              const img = document.createElement("img");
+              img.className = "piece";
+              img.src = wBase + SVG[p.color + p.type];
+              img.draggable = !over && p.color === me && conn && conn.open && game.turn() === me;
+              if (img.draggable) {
+                img.ondragstart = e => {
+                  e.dataTransfer.setData("text/plain", sq);
+                  selSq(sq);
+                  setTimeout(() => {
+                    box.querySelectorAll(".dot,.ring").forEach(x => x.remove());
+                    hints.forEach(m => {
+                      const t = box.children[rL.indexOf(m.to.charAt(1)) * 8 + fL.indexOf(m.to.charAt(0))];
+                      if (t) {
+                        const d = document.createElement("div");
+                        d.className = m.captured ? "ring" : "dot";
+                        t.appendChild(d);
+                      }
+                    });
+                  }, 0);
+                };
+              }
+              div.appendChild(img);
+            }
+
+            const h = hints.find(m => m.to === sq);
+            if (h) {
+              const d = document.createElement("div");
+              d.className = h.captured ? "ring" : "dot";
+              div.appendChild(d);
+            }
+
+            div.onclick = () => {
+              if (!over && conn && conn.open && game.turn() === me && !game.game_over()) {
+                if (!sel || !tryMove(sel, sq)) { selSq(sq); draw(); }
+              }
+            };
+            box.appendChild(div);
+          }
+        }
+      }
+
+      function updTxt() {
+        if (game.in_checkmate()) {
+          const w = game.turn() !== me;
+          setSt("Checkmate! " + (w ? "You Win!" : "You Lost!"));
+          calcElo(w ? 1 : 0);
+        } else if (game.in_draw()) {
+          setSt("Draw!");
+          calcElo(0.5);
+        } else {
+          setSt(game.turn() === me ? "Your Turn (" + (me === 'w' ? "White" : "Black") + ")" : "Opponent's Turn");
+        }
+      }
+
+      function rstLoc() {
+        game.reset(); sel = null; hints = []; last = null; over = false;
+        updElo(); draw();
+      }
+
+      function setup() {
+        conn.on("open", () => {
+          conn.send({ elo: myElo });
+          $("ddg-chatLog").innerHTML = "";
+          addChat("System", "Match live!");
+          updTxt(); updElo(); draw();
+        });
+        conn.on("data", d => {
+          if (d.elo) { oppElo = d.elo; updElo(); }
+          else if (d.resign) { setSt("Opponent Resigned — You Win!"); addChat("System", "Opponent resigned."); calcElo(1); draw(); }
+          else if (d.reset) { rstLoc(); updTxt(); }
+          else if (d.chat) addChat("Opp", d.chat);
+          else if (d.move) { last = game.move(d.move); draw(); updTxt(); }
+        });
+        conn.on("close", () => {
+          if (!over) setSt("Opponent disconnected.");
+          addChat("System", "Opponent disconnected.");
+        });
+      }
+
+      function attachPeerErrors(p) {
+        p.on("error", err => {
+          if (err.type === "peer-unavailable") setSt("Room not found or full.");
+          else if (err.type !== "unavailable-id") setSt("Connection error: " + err.type);
+        });
+      }
+
+      $("ddg-themeBtn").onclick = () => {
+        root.classList.remove("theme-green", "theme-neon");
+        tIdx = (tIdx + 1) % 3;
+        if (TH[tIdx]) root.classList.add(TH[tIdx]);
+        $("ddg-themeBtn").textContent = "Board: " + TN[tIdx];
+      };
+
+      $("ddg-btn-qm").onclick = () => {
+        if (!game) return;
+        if (peer) peer.destroy();
+        setSt("Searching for opponent...");
+        peer = new Peer(LOBBY);
+        peer.on("open", () => { me = 'w'; rstLoc(); setSt("Waiting for Player 2..."); });
+        peer.on("connection", c => {
+          if (conn && conn.open) { c.close(); return; }
+          conn = c; setup();
+        });
+        peer.on("error", e => {
+          if (e.type === "unavailable-id") {
+            peer.destroy();
+            peer = new Peer();
+            attachPeerErrors(peer);
+            peer.on("open", () => {
+              me = 'b'; rstLoc();
+              conn = peer.connect(LOBBY);
+              setup();
+            });
+          } else {
+            setSt("Network error: " + e.type);
+          }
+        });
+      };
+
+      $("ddg-btn-host").onclick = () => {
+        if (!game) return;
+        if (peer) peer.destroy();
+        const c = Math.random().toString(36).substring(2, 6).toUpperCase();
+        peer = new Peer("ddg-" + c);
+        attachPeerErrors(peer);
+        peer.on("open", () => { me = 'w'; rstLoc(); setSt("Share Code: " + c); });
+        peer.on("connection", x => {
+          if (conn && conn.open) { x.close(); return; }
+          conn = x; setup();
+        });
+      };
+
+      $("ddg-btn-join").onclick = () => {
+        const c = $("ddg-codeInput").value.trim().toUpperCase();
+        if (!game || c.length !== 4) { setSt("Enter a 4-letter code."); return; }
+        if (peer) peer.destroy();
+        setSt("Joining " + c + "...");
+        peer = new Peer();
+        attachPeerErrors(peer);
+        peer.on("open", () => {
+          me = 'b'; rstLoc();
+          conn = peer.connect("ddg-" + c);
+          setup();
+        });
+      };
+
+      $("ddg-btn-res").onclick = () => {
+        if (over || !conn || !conn.open) return;
+        setSt("You Resigned — Opponent Wins!");
+        addChat("System", "You resigned.");
+        calcElo(0);
+        conn.send({ resign: true });
+        draw();
+      };
+
+      $("ddg-btn-rst").onclick = () => {
+        rstLoc(); updTxt();
+        if (conn && conn.open) conn.send({ reset: true });
+      };
+
+      $("ddg-chatForm").onsubmit = e => {
+        e.preventDefault();
+        const i = $("ddg-chatMsg"), t = i.value.trim();
+        if (t && conn && conn.open) {
+          addChat("You", t);
+          conn.send({ chat: t });
+          i.value = "";
+        }
+      };
+
+      function init() {
+        if (typeof Chess === "undefined" || typeof Peer === "undefined") {
+          setSt("Error: External scripts blocked by your site.");
+          return;
+        }
+        game = new Chess();
+        updElo();
+        setSt("Click Quick Match or Host/Join");
+        draw();
+      }
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+else setTimeout(init, 100);
+})();
 <script>
   function launchInlineChess() {
     const box = document.getElementById("portal-player-box");
