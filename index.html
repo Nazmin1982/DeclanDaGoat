@@ -948,7 +948,72 @@
     function joinGame() { const c = document.getElementById("codeInput").value.trim().toUpperCase(); if (!game || c.length !== 4) return; if (peer) peer.destroy(); peer = new Peer(); peer.on("open", () => { me = 'b'; rstLoc(); conn = peer.connect("ddg-" + c); setup(); }); }
     function rstLoc() { game.reset(); sel = null; hints = new Array(); last = null; over = false; updElo(); draw(); }
     function resetGame() { rstLoc(); updTxt(); if (conn && conn.open) conn.send({ reset: true }); }
+    <script>
+    function launchPortalGame(title, sub, host, route) {
+      const playerBox = document.getElementById("portal-player-box");
+      const iframe = document.getElementById("portal-playframe");
+      document.getElementById("portal-active-title").textContent = title;
+      iframe.src = "https://" + sub + host + route;
+      playerBox.style.display = "block";
+      playerBox.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function launchInlineChess() {
+      const playerBox = document.getElementById("portal-player-box");
+      const iframe = document.getElementById("portal-playframe");
+      const tpl = document.getElementById("chess-arena-tpl");
+      if (!tpl || !tpl.innerHTML.trim()) {
+        alert("Paste your Chess HTML inside <template id='chess-arena-tpl'> first!");
+        return;
+      }
+      document.getElementById("portal-active-title").textContent = "Chess // 1v1 Arena";
+      const blob = new Blob([tpl.innerHTML], { type: "text/html" });
+      iframe.src = URL.createObjectURL(blob);
+      playerBox.style.display = "block";
+      playerBox.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function closePortalGame() {
+      const playerBox = document.getElementById("portal-player-box");
+      const iframe = document.getElementById("portal-playframe");
+      iframe.src = "";
+      playerBox.style.display = "none";
+    }
+
+    function portalFullscreen() {
+      const target = document.getElementById("portal-playframe");
+      if (target.requestFullscreen) {
+        target.requestFullscreen().catch(() => toggleTheatreFallback());
+      } else if (target.webkitRequestFullscreen) {
+        target.webkitRequestFullscreen();
+      } else if (target.msRequestFullscreen) {
+        target.msRequestFullscreen();
+      } else {
+        toggleTheatreFallback();
+      }
+    }
+
+    function toggleTheatreFallback() {
+      const wrap = document.getElementById("portal-frame-wrap");
+      const isExpanded = wrap.style.position === "fixed";
+      if (!isExpanded) {
+        wrap.style.position = "fixed";
+        wrap.style.inset = "0";
+        wrap.style.maxWidth = "100vw";
+        wrap.style.height = "100vh";
+        wrap.style.zIndex = "9999";
+        wrap.style.borderRadius = "0";
+      } else {
+        wrap.style.position = "relative";
+        wrap.style.inset = "";
+        wrap.style.maxWidth = "960px";
+        wrap.style.height = "";
+        wrap.style.zIndex = "";
+        wrap.style.borderRadius = "8px";
+      }
+    }
   </script>
+
 </body>
 </html>
 
