@@ -705,55 +705,58 @@
  VER. 1.0
 <!-- WEBSITE CLOSED OVERLAY -->
 <div id="site-lock-screen" style="
-  position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
-  width: 100vw;
-  height: 100vh;
-  z-index: 2147483647;
-  background: linear-gradient(180deg, #1b1e23, #0c0e11);
-  color: #f1f3f5;
-  font-family: system-ui, -apple-system, sans-serif;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: center;
-  padding: 28px 20px;
-  text-align: center;
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 2147483647 !important;
+  background: #121417 !important;
+  color: #ffffff !important;
+  font-family: system-ui, -apple-system, sans-serif !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  padding: 32px 20px !important;
+  text-align: center !important;
+  opacity: 1 !important;
+  visibility: visible !important;
 ">
-  <!-- TOP TEXT -->
-  <div id="lock-top-text" style="
-    font-family: monospace;
-    font-size: 13px;
-    letter-spacing: 0.08em;
-    opacity: 0.75;
-    border: 1px solid rgba(255,255,255,0.14);
-    background: rgba(255,255,255,0.05);
-    padding: 6px 14px;
-    border-radius: 99px;
+  <div style="
+    font-family: monospace !important;
+    font-size: 14px !important;
+    color: #d9f99d !important;
+    border: 1px solid rgba(255,255,255,0.2) !important;
+    background: rgba(255,255,255,0.08) !important;
+    padding: 6px 16px !important;
+    border-radius: 99px !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
   ">
-    GET OUT DINGDONGS
+    YOUR TOP TEXT HERE
   </div>
 
-  <!-- CENTER MESSAGE -->
-  <div>
-    <h1 style="
-      margin: 0;
-      font-size: clamp(2rem, 5vw, 3.2rem);
-      letter-spacing: 0.04em;
-      font-weight: 800;
-    ">
-      Website Closed
-    </h1>
+  <div style="
+    font-size: 42px !important;
+    font-weight: 800 !important;
+    color: #ffffff !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  ">
+    Website Closed
   </div>
 
-  <!-- BOTTOM TEXT -->
-  <div id="lock-bottom-text" style="
-    font-family: monospace;
-    font-size: 13px;
-    opacity: 0.65;
-    max-width: 500px;
+  <div style="
+    font-family: monospace !important;
+    font-size: 14px !important;
+    color: #cbd5e1 !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
   ">
-    This will be open until Dec. 25 for christmas then closed again until Jan. 5
+    Your bottom text here
   </div>
 </div>
 
@@ -761,31 +764,22 @@
   (function() {
     const SITE_LOCKED = true; // Change to false when ready to reopen
     const screen = document.getElementById("site-lock-screen");
+    if (!screen) return;
+
     if (!SITE_LOCKED) {
-      if (screen) screen.remove();
+      screen.remove();
       return;
     }
 
-    // Hide all other direct children of <body> so nothing can bleed through
-    function setSiteVisibility(hidden) {
-      Array.from(document.body.children).forEach(el => {
-        if (el.id !== "site-lock-screen" && el.tagName !== "SCRIPT" && el.tagName !== "STYLE") {
-          el.style.display = hidden ? "none" : "";
-        }
-      });
-    }
+    // Attach directly to <html> so hiding <body> never hides the lock screen
+    document.documentElement.appendChild(screen);
+    if (document.body) document.body.style.display = "none";
 
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", () => setSiteVisibility(true));
-    } else {
-      setSiteVisibility(true);
-    }
-
-    // Press Ctrl + Shift + U to unlock for yourself while testing
+    // Press Ctrl + Shift + U to unlock while testing
     window.addEventListener("keydown", function(e) {
       if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "u") {
-        if (screen) screen.remove();
-        setSiteVisibility(false);
+        screen.remove();
+        if (document.body) document.body.style.display = "";
       }
     });
   })();
