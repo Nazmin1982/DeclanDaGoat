@@ -956,6 +956,80 @@
         <p class="games-sub">will be worked on later (i eat kids)</p>
       </div>
     </section>
+        <!-- DAILY TAB -->
+    <section id="view-daily" class="view" aria-label="Daily" style="overflow-y: auto; max-height: 100%; justify-content: flex-start;">
+      <div class="glass-panel" style="text-align: left; margin-bottom: 24px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-bottom:1px solid rgba(205,211,219,0.14);padding-bottom:10px;">
+          <div>
+            <span class="games-badge" style="margin-bottom:4px;">Daily Drop</span>
+            <h2 style="font-size:1.35rem;margin:0;">DAILY HUB</h2>
+          </div>
+          <div style="display:flex;gap:8px;font-family:'JetBrains Mono',monospace;font-size:12px;">
+            <span id="streak-pill" style="background:rgba(250,204,21,0.15);border:1px solid rgba(250,204,21,0.4);color:#fde047;padding:4px 10px;border-radius:99px;">🔥 1 Day</span>
+            <span id="date-pill" style="background:rgba(163,230,53,0.15);border:1px solid rgba(163,230,53,0.4);color:#d9f99d;padding:4px 10px;border-radius:99px;"></span>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:14px;">
+          <!-- 1. DAILY QURAN VERSE -->
+          <div style="background:rgba(12,14,17,0.68);border:1px solid rgba(205,211,219,0.14);border-radius:14px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;letter-spacing:0.08em;color:#a3e635;margin-bottom:8px;">DAILY QURAN VERSE</div>
+              <div id="dq-ar" dir="rtl" style="font-size:1.35rem;line-height:1.7;margin-bottom:8px;color:#fff;"></div>
+              <div id="dq-en" style="font-size:0.92rem;line-height:1.45;opacity:0.9;margin-bottom:10px;"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span id="dq-ref" style="font-family:'JetBrains Mono',monospace;font-size:11px;opacity:0.65;"></span>
+              <button type="button" class="mini-btn" onclick="copyTxt(verseStr)">Copy</button>
+            </div>
+          </div>
+
+          <!-- 2. DAILY QUOTE -->
+          <div style="background:rgba(12,14,17,0.68);border:1px solid rgba(205,211,219,0.14);border-radius:14px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;letter-spacing:0.08em;color:#38bdf8;margin-bottom:8px;">DAILY QUOTE</div>
+              <div id="qt-txt" style="font-size:1rem;font-style:italic;line-height:1.5;margin-bottom:10px;color:#f1f3f5;"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span id="qt-auth" style="font-family:'JetBrains Mono',monospace;font-size:11px;opacity:0.65;"></span>
+              <button type="button" class="mini-btn" onclick="copyTxt(quoteStr)">Copy</button>
+            </div>
+          </div>
+
+          <!-- 3. DAILY WORDLE -->
+          <div style="background:rgba(12,14,17,0.68);border:1px solid rgba(205,211,219,0.14);border-radius:14px;padding:14px;text-align:center;">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;letter-spacing:0.08em;color:#facc15;margin-bottom:8px;">DAILY WORDLE</div>
+            <div id="dw-grid" style="display:grid;grid-template-rows:repeat(6,36px);gap:4px;justify-content:center;margin-bottom:8px;"></div>
+            <div id="dw-st" style="font-family:'JetBrains Mono',monospace;font-size:11px;min-height:15px;margin-bottom:8px;color:#dfe4ea;">Type a 5-letter word</div>
+            <div style="display:flex;gap:6px;justify-content:center;">
+              <input id="dw-in" maxlength="5" placeholder="GUESS" style="width:100px;padding:7px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:#1e2229;color:#fff;font-family:'JetBrains Mono',monospace;text-transform:uppercase;text-align:center;font-weight:800;">
+              <button type="button" class="mini-btn" style="background:#2563eb;border-color:#3b82f6;color:#fff;" onclick="guessWord()">Guess</button>
+              <button type="button" class="mini-btn" onclick="shareWord()">Share</button>
+            </div>
+          </div>
+
+          <!-- 4. DAILY GUESS THE MEME -->
+          <div style="background:rgba(12,14,17,0.68);border:1px solid rgba(205,211,219,0.14);border-radius:14px;padding:14px;text-align:center;display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;letter-spacing:0.08em;color:#f472b6;margin-bottom:8px;">DAILY GUESS THE MEME</div>
+              <div style="width:100%;height:220px;border-radius:10px;overflow:hidden;background:#0a0c0f;margin-bottom:8px;display:flex;align-items:center;justify-content:center;">
+                <img id="mm-img" alt="" style="width:100%;height:100%;object-fit:contain;filter:blur(14px);transition:filter 0.3s;">
+              </div>
+              <div id="mm-hint" style="font-family:'JetBrains Mono',monospace;font-size:11px;opacity:0.75;margin-bottom:8px;"></div>
+            </div>
+            <div>
+              <div style="display:flex;gap:6px;justify-content:center;">
+                <input id="mm-in" placeholder="Meme name..." style="flex:1;min-width:0;padding:7px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:#1e2229;color:#fff;font-family:'JetBrains Mono',monospace;font-size:12px;">
+                <button type="button" class="mini-btn" style="background:#2563eb;border-color:#3b82f6;color:#fff;" onclick="guessMeme()">Guess</button>
+                <button type="button" class="mini-btn" onclick="revealMeme()">Reveal</button>
+              </div>
+              <div id="mm-st" style="font-family:'JetBrains Mono',monospace;font-size:11px;margin-top:6px;min-height:14px;color:#a3e635;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <div id="chess-mount"></div>
@@ -1198,6 +1272,12 @@
     <button type="button" class="tab-btn" data-target="games">Games</button>
     <button type="button" class="tab-btn" data-target="chat">Chat</button>
   </nav>
+  
+  <div style="position:fixed;left:50%;transform:translateX(-50%);bottom:max(1.25rem,env(safe-area-inset-bottom,1.25rem));z-index:9999;">
+    <button type="button" class="tab-btn" id="daily-tab-btn" onclick="openDailyTab()">&#x2728; DAILY</button>
+  </div>
+
+ 
 
   <script>
     (function () {
@@ -1632,6 +1712,129 @@ if (updatesBtn && updatesBox) {
 }
 
 </script>
+  <script>
+    const VERSES = [
+      { ar: "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا", en: "For indeed, with hardship [will be] ease.", ref: "Surah Ash-Sharh 94:5" },
+      { ar: "وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَىٰ", en: "And your Lord is going to give you, and you will be satisfied.", ref: "Surah Ad-Duhaa 93:5" },
+      { ar: "لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا", en: "Allah does not charge a soul except [with that within] its capacity.", ref: "Surah Al-Baqarah 2:286" }
+    ];
+    const QUOTES = [
+      { q: "Discipline is choosing between what you want now and what you want most.", a: "Abraham Lincoln" },
+      { q: "mr vecchio is the tuffest.", a: "DeclanDaGoat Dev Team" },
+      { q: "Small progress every day adds up to big results.", a: "Unknown" }
+    ];
+    const WORDS = ["CHESS", "SIGMA", "GOATS", "BRAIN", "LIGHT", "CROWN", "STORM", "PIZZA"];
+    const mHost = atob("aHR0cHM6Ly9pLmltZ2ZsaXAuY29tLw==");
+    const MEMES = [
+      { f: "1bij.jpg", h: "Lord of the Rings: 'One does not simply...'", ans: ["one does not simply", "boromir"] },
+      { f: "30b1gx.jpg", h: "Drake rejecting top, approving bottom", ans: ["drake", "hotline bling"] },
+      { f: "1g8my4.jpg", h: "Sweating guy choosing between two red buttons", ans: ["two buttons", "daily struggle"] },
+      { f: "1ur9b0.jpg", h: "Guy looking at another girl while his girlfriend stares", ans: ["distracted boyfriend"] }
+    ];
+
+    const now = new Date();
+    const seed = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+    const dKey = now.toISOString().slice(0, 10);
+    document.getElementById("date-pill").textContent = dKey;
+
+    try {
+      const lv = parseInt(localStorage.getItem("ddg_lv") || "0", 10);
+      let sk = parseInt(localStorage.getItem("ddg_sk") || "0", 10);
+      sk = (lv === seed - 1) ? sk + 1 : (lv === seed ? sk : 1);
+      localStorage.setItem("ddg_lv", seed);
+      localStorage.setItem("ddg_sk", sk);
+      document.getElementById("streak-pill").textContent = "🔥 " + sk + " Day Streak";
+    } catch (e) {}
+
+    const v = VERSES[seed % VERSES.length];
+    document.getElementById("dq-ar").textContent = v.ar;
+    document.getElementById("dq-en").textContent = '"' + v.en + '"';
+    document.getElementById("dq-ref").textContent = "— " + v.ref;
+    const verseStr = v.ar + '\n"' + v.en + '" — ' + v.ref;
+
+    const q = QUOTES[seed % QUOTES.length];
+    document.getElementById("qt-txt").textContent = '"' + q.q + '"';
+    document.getElementById("qt-auth").textContent = "— " + q.a;
+    const quoteStr = '"' + q.q + '" — ' + q.a;
+
+    const m = MEMES[seed % MEMES.length];
+    document.getElementById("mm-img").src = mHost + m.f;
+    document.getElementById("mm-hint").textContent = "Hint: " + m.h;
+
+    function copyTxt(t) { if (navigator.clipboard) navigator.clipboard.writeText(t); }
+
+    const target = WORDS[seed % WORDS.length];
+    let guesses = [];
+    try { guesses = JSON.parse(localStorage.getItem("ddg_w_" + dKey) || "[]"); } catch (e) {}
+
+    function score(g) {
+      const res = Array(5).fill("#334155"), t = target.split("");
+      for (let i = 0; i < 5; i++) if (g[i] === t[i]) { res[i] = "#16a34a"; t[i] = null; }
+      for (let i = 0; i < 5; i++) if (res[i] !== "#16a34a" && t.includes(g[i])) { res[i] = "#ca8a04"; t[t.indexOf(g[i])] = null; }
+      return res;
+    }
+
+    function drawWordle() {
+      const box = document.getElementById("dw-grid");
+      box.innerHTML = "";
+      for (let r = 0; r < 6; r++) {
+        const row = document.createElement("div");
+        row.style.cssText = "display:grid;grid-template-columns:repeat(5,36px);gap:4px;";
+        const g = guesses[r] || "", cols = g ? score(g) : [];
+        for (let c = 0; c < 5; c++) {
+          const cell = document.createElement("div");
+          cell.style.cssText = "display:flex;align-items:center;justify-content:center;border-radius:6px;border:1px solid rgba(255,255,255,0.18);font-family:monospace;font-weight:800;font-size:15px;background:" + (cols[c] || "rgba(255,255,255,0.06)");
+          cell.textContent = g[c] || "";
+          row.appendChild(cell);
+        }
+        box.appendChild(row);
+      }
+      if (guesses.includes(target)) document.getElementById("dw-st").textContent = "Solved in " + guesses.length + "/6!";
+      else if (guesses.length >= 6) document.getElementById("dw-st").textContent = "Word was " + target;
+    }
+
+    function guessWord() {
+      const inp = document.getElementById("dw-in"), val = inp.value.trim().toUpperCase().replace(/[^A-Z]/g, "");
+      if (guesses.includes(target) || guesses.length >= 6 || val.length !== 5) return;
+      guesses.push(val);
+      try { localStorage.setItem("ddg_w_" + dKey, JSON.stringify(guesses)); } catch (e) {}
+      inp.value = ""; drawWordle();
+    }
+
+    function shareWord() {
+      const txt = "DeclanDaGoat Wordle (" + dKey + ")\n" + guesses.map(g => score(g).map(c => c === "#16a34a" ? "🟩" : c === "#ca8a04" ? "🟨" : "⬛").join("")).join("\n");
+      copyTxt(txt); document.getElementById("dw-st").textContent = "Copied!";
+    }
+
+    function revealMeme() {
+      document.getElementById("mm-img").style.filter = "blur(0px)";
+      document.getElementById("mm-st").textContent = "Answer: " + m.ans[0].toUpperCase();
+    }
+
+    function guessMeme() {
+      const val = document.getElementById("mm-in").value.trim().toLowerCase();
+      if (!val) return;
+      if (m.ans.some(a => val.includes(a) || (a.includes(val) && val.length >= 4))) revealMeme();
+      else document.getElementById("mm-st").textContent = "Not quite — try again!";
+    }
+
+    function openDailyTab() {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("view-daily").classList.add("active");
+      document.getElementById("daily-tab-btn").classList.add("active");
+    }
+
+    document.querySelectorAll(".bottom-tabs .tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("daily-tab-btn").classList.remove("active");
+      });
+    });
+
+    document.getElementById("dw-in").onkeydown = e => { if (e.key === "Enter") guessWord(); };
+    document.getElementById("mm-in").onkeydown = e => { if (e.key === "Enter") guessMeme(); };
+    drawWordle();
+  </script>
 
 </body>
 </html>
