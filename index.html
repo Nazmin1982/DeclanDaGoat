@@ -821,15 +821,17 @@
           </div>
 
           <!-- CARD 2: Chess 1v1 Arena -->
-<div onclick="openChess1v1()" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; overflow: hidden; cursor: pointer;">
-  <div style="aspect-ratio: 16 / 10; background: linear-gradient(135deg, #312e81, #1e1b4b); display: flex; align-items: center; justify-content: center; font-size: 36px;">
-    &#x265F;&#xFE0F;
+  <!-- CARD 2: Chess 1v1 Arena -->
+  <div onclick="launchInlineChess()" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; overflow: hidden; cursor: pointer;">
+    <div style="aspect-ratio: 16 / 10; background: linear-gradient(135deg, #312e81, #1e1b4b); display: flex; align-items: center; justify-content: center; font-size: 36px;">
+      &#x265F;&#xFE0F;
+    </div>
+    <div style="padding: 10px 12px;">
+      <div style="font-weight: 700; font-size: 15px; margin-bottom: 4px;">Chess 1v1 Arena</div>
+      <div style="font-size: 12px; opacity: 0.75;">Online 1v1 &bull; start at 400 elo</div>
+    </div>
   </div>
-  <div style="padding: 10px 12px;">
-    <div style="font-weight: 700; font-size: 15px; margin-bottom: 4px;">Chess 1v1 Arena</div>
-    <div style="font-size: 12px; opacity: 0.75;">Online 1v1 &bull; start at 400 elo</div>
-  </div>
-</div>
+
 
 
           <!-- CARD 3: Chess vs AI -->
@@ -1033,7 +1035,7 @@
 
   </main>
 
-  <div id="chess-mount"></div>
+  
 
 
 <script>
@@ -1274,9 +1276,10 @@
     <button type="button" class="tab-btn" data-target="chat">Chat</button>
   </nav>
   
-  <div style="position:fixed;left:50%;transform:translateX(-50%);bottom:max(1.25rem,env(safe-area-inset-bottom,1.25rem));z-index:9999;">
-    <button type="button" class="tab-btn" id="daily-tab-btn" onclick="openDailyTab()">&#x2728; DAILY</button>
+    <div style="position:fixed;left:50%;transform:translateX(-50%);bottom:max(1.25rem,env(safe-area-inset-bottom,1.25rem));z-index:9999;">
+    <button type="button" class="tab-btn" id="daily-tab-btn" data-target="daily">&#x2728; DAILY</button>
   </div>
+
 
  
 
