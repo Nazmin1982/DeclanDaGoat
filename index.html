@@ -1704,65 +1704,33 @@ if (updatesBtn && updatesBox) {
     })();
   </script>
   
-  <script>
+    <script>
   (function() {
     const VERSES = [
       { ar: "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا", en: "For indeed, with hardship [will be] ease.", ref: "Surah Ash-Sharh 94:5" },
       { ar: "وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَىٰ", en: "And your Lord is going to give you, and you will be satisfied.", ref: "Surah Ad-Duhaa 93:5" },
       { ar: "لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا", en: "Allah does not charge a soul except [with that within] its capacity.", ref: "Surah Al-Baqarah 2:286" }
     ];
+
     const QUOTES = [
       { q: "Discipline is choosing between what you want now and what you want most.", a: "Abraham Lincoln" },
       { q: "mr vecchio is the tuffest.", a: "DeclanDaGoat Dev Team" },
       { q: "Small progress every day adds up to big results.", a: "Unknown" }
     ];
+
     const WORDS = ["CHESS", "SIGMA", "GOATS", "BRAIN", "LIGHT", "CROWN", "STORM", "PIZZA"];
     const mHost = atob("aHR0cHM6Ly9pLmltZ2ZsaXAuY29tLw==");
-    const MEMES = [
-          const mHost = atob("aHR0cHM6Ly9pLmltZ2ZsaXAuY29tLw==");
-    const MEMES = [
-      {
-        f: "93860v.jpg",
-        h: "Just a guy with his hands in his pockets who doesn't care ('I'm just a...')",
-        ans: ["chill guy", "just a chill guy", "my new character"]
-      },
-      {
-        f: "854w6w.jpg",
-        h: "Soldier staring blankly ahead in shock ('Thousand Yard Stare')",
-        ans: ["thousand yard stare", "stare", "shell shock", "ptsd soldier"]
-      },
-      {
-        full: "https://PASTE-SHIMMY-SHIMMY-YA-MCDONALDS-IMAGE-URL.jpg",
-        h: "Guy dancing/vibing at McDonald's ('Shimmy shimmy ya shimmy yam shimmy yay')",
-        ans: ["shimmy shimmy ya", "shimmy shimmy ya mcdonalds", "mcdonalds", "shimmy"]
-      },
-      {
-        f: "72621x.jpg",
-        h: "GigaChad / Sigma jawline guy",
-        ans: ["gigachad", "chad", "sigma", "can you feel my heart"]
-      },
-      {
-        full: "https://PASTE-EVIL-LARRY-IMAGE-URL.jpg",
-        h: "Menacing black cat staring straight into the camera",
-        ans: ["evil larry", "larry", "evil cat"]
-      },
-      {
-        f: "3si4.jpg",
-        h: "Little girl giving the ultimate side-eye in the car",
-        ans: ["side eye", "side eye chloe", "chloe"]
-      },
-      {
-        full: "https://PASTE-TUFF-TOM-IMAGE-URL.jpg",
-        h: "Tom & Jerry phonk edit with glowing aura ('Yara Yara')",
-        ans: ["tuff tom", "yara yara", "yara yara funk tom", "phonk tom", "tom"]
-      },
-      {
-        full: "https://PASTE-QUANDALE-DINGLE-IMAGE-URL.jpg",
-        h: "Goofy ahh edited face with a long nose ('What's up guys, it's...')",
-        ans: ["quandale dingle", "quandale", "dingle", "goofy ahh"]
-      }
-    ];
 
+    const MEMES = [
+      { f: "93860v.jpg", h: "Just a guy with his hands in his pockets who doesn't care", ans: ["chill guy", "just a chill guy"] },
+      { f: "854w6w.jpg", h: "Soldier staring blankly ahead in shock", ans: ["thousand yard stare", "stare"] },
+      { full: "https://PASTE-SHIMMY-SHIMMY-YA-MCDONALDS-IMAGE-URL.jpg", h: "Guy dancing at McDonald's", ans: ["shimmy shimmy ya", "mcdonalds", "shimmy"] },
+      { f: "72621x.jpg", h: "GigaChad / Sigma jawline guy", ans: ["gigachad", "chad", "sigma"] },
+      { full: "https://PASTE-EVIL-LARRY-IMAGE-URL.jpg", h: "Menacing black cat staring straight at the camera", ans: ["evil larry", "larry"] },
+      { f: "3si4.jpg", h: "Little girl giving side-eye in the car", ans: ["side eye", "side eye chloe", "chloe"] },
+      { full: "https://PASTE-TUFF-TOM-IMAGE-URL.jpg", h: "Tom & Jerry phonk edit ('Yara Yara')", ans: ["tuff tom", "yara yara", "phonk tom", "tom"] },
+      { full: "https://PASTE-QUANDALE-DINGLE-IMAGE-URL.jpg", h: "Goofy ahh edited face with a long nose", ans: ["quandale dingle", "quandale", "dingle"] }
+    ];
 
     const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
     const now = new Date();
@@ -1792,7 +1760,7 @@ if (updatesBtn && updatesBox) {
 
     const m = MEMES[seed % MEMES.length];
     const imgEl = document.getElementById("mm-img");
-    if (imgEl) imgEl.src = mHost + m.f;
+    if (imgEl) imgEl.src = m.full ? m.full : (mHost + m.f);
     set("mm-hint", "Hint: " + m.h);
 
     window.copyTxt = t => { if (navigator.clipboard && t) navigator.clipboard.writeText(t); };
@@ -1866,6 +1834,7 @@ if (updatesBtn && updatesBox) {
     drawWordle();
   })();
   </script>
+
 </body>
 </html>
 
