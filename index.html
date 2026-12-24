@@ -1745,7 +1745,7 @@ if (updatesBtn && updatesBox) {
     window.copyTxt = function (s) { if (s) navigator.clipboard.writeText(s); };
 
     // Daily Wordle
-    var words = ["SIGMA", "CHESS", "GOATS", "ROYAL", "SLATE", "CROWN", "BLITZ", "STORM", "ALPHA", "SWORD"];
+    var words = ["BRAIN", "CLOUD", "PINKY", "HOUND", "RAPES", "RHYME", "PIZZA", "STORM", "MUDDY", "SWORD"];
     var target = words[seed % words.length], guesses = [], wOver = false;
     var grid = document.getElementById('dw-grid'), dwIn = document.getElementById('dw-in');
     if (dwIn) dwIn.onkeydown = function (e) { if (e.key === 'Enter') window.guessWord(); };
