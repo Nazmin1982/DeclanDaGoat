@@ -956,17 +956,19 @@
         <p class="games-sub">will be worked on later (i eat kids)</p>
       </div>
     </section>
-         <!-- BOTTOM-CENTER DAILY BUTTON -->
-  <div style="position:fixed;left:50%;transform:translateX(-50%);bottom:max(1.25rem,env(safe-area-inset-bottom,1.25rem));z-index:9999;">
-    <button type="button" class="tab-btn" id="daily-tab-btn" onclick="
-      document.querySelectorAll('.view').forEach(v => { v.classList.remove('active'); v.style.display = 'none'; });
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      const dv = document.getElementById('view-daily');
-      if (dv) { dv.classList.add('active'); dv.style.display = 'flex'; }
-      this.classList.add('active');
-    ">&#x2728; DAILY</button>
-  </div>
-
+             <!-- DAILY TAB -->
+    <section id="view-daily" class="view" aria-label="Daily" style="overflow-y:auto; max-height:100%; justify-content:flex-start;">
+      <div class="glass-panel" style="text-align:left; margin-bottom:24px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-bottom:1px solid rgba(205,211,219,0.14);padding-bottom:10px;">
+          <div>
+            <span class="games-badge" style="margin-bottom:4px;">Daily Drop</span>
+            <h2 style="font-size:1.35rem;margin:0;">DAILY HUB</h2>
+          </div>
+          <div style="display:flex;gap:8px;font-family:'JetBrains Mono',monospace;font-size:12px;">
+            <span id="streak-pill" style="background:rgba(250,204,21,0.15);border:1px solid rgba(250,204,21,0.4);color:#fde047;padding:4px 10px;border-radius:99px;">🔥 1 Day</span>
+            <span id="date-pill" style="background:rgba(163,230,53,0.15);border:1px solid rgba(163,230,53,0.4);color:#d9f99d;padding:4px 10px;border-radius:99px;"></span>
+          </div>
+        </div>
 
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:14px;">
           <!-- 1. DAILY QURAN VERSE -->
@@ -978,7 +980,7 @@
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;">
               <span id="dq-ref" style="font-family:'JetBrains Mono',monospace;font-size:11px;opacity:0.65;"></span>
-              <button type="button" class="mini-btn" onclick="copyTxt(verseStr)">Copy</button>
+              <button type="button" class="mini-btn" onclick="copyTxt(window.verseStr)">Copy</button>
             </div>
           </div>
 
@@ -990,7 +992,7 @@
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;">
               <span id="qt-auth" style="font-family:'JetBrains Mono',monospace;font-size:11px;opacity:0.65;"></span>
-              <button type="button" class="mini-btn" onclick="copyTxt(quoteStr)">Copy</button>
+              <button type="button" class="mini-btn" onclick="copyTxt(window.quoteStr)">Copy</button>
             </div>
           </div>
 
@@ -1027,6 +1029,7 @@
         </div>
       </div>
     </section>
+  </main>
 
   </main>
 
@@ -1698,19 +1701,8 @@ if (updatesBtn && updatesBox) {
     })();
   </script>
   
-<script>
-  function openChess1v1() {
-  const box = document.getElementById("portal-player-box");
-  const frame = document.getElementById("portal-playframe");
-  document.getElementById("portal-active-title").textContent = "Chess // 1v1 Arena";
-  frame.removeAttribute("src");
-  frame.srcdoc = CHESS_PARTS.join("");
-  box.style.display = "block";
-  box.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-</script>
   <script>
+  (function() {
     const VERSES = [
       { ar: "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا", en: "For indeed, with hardship [will be] ease.", ref: "Surah Ash-Sharh 94:5" },
       { ar: "وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَىٰ", en: "And your Lord is going to give you, and you will be satisfied.", ref: "Surah Ad-Duhaa 93:5" },
@@ -1730,10 +1722,11 @@ if (updatesBtn && updatesBox) {
       { f: "1ur9b0.jpg", h: "Guy looking at another girl while his girlfriend stares", ans: ["distracted boyfriend"] }
     ];
 
+    const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
     const now = new Date();
     const seed = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
     const dKey = now.toISOString().slice(0, 10);
-    document.getElementById("date-pill").textContent = dKey;
+    set("date-pill", dKey);
 
     try {
       const lv = parseInt(localStorage.getItem("ddg_lv") || "0", 10);
@@ -1741,25 +1734,26 @@ if (updatesBtn && updatesBox) {
       sk = (lv === seed - 1) ? sk + 1 : (lv === seed ? sk : 1);
       localStorage.setItem("ddg_lv", seed);
       localStorage.setItem("ddg_sk", sk);
-      document.getElementById("streak-pill").textContent = "🔥 " + sk + " Day Streak";
+      set("streak-pill", "🔥 " + sk + " Day Streak");
     } catch (e) {}
 
     const v = VERSES[seed % VERSES.length];
-    document.getElementById("dq-ar").textContent = v.ar;
-    document.getElementById("dq-en").textContent = '"' + v.en + '"';
-    document.getElementById("dq-ref").textContent = "— " + v.ref;
-    const verseStr = v.ar + '\n"' + v.en + '" — ' + v.ref;
+    set("dq-ar", v.ar);
+    set("dq-en", '"' + v.en + '"');
+    set("dq-ref", "— " + v.ref);
+    window.verseStr = v.ar + '\n"' + v.en + '" — ' + v.ref;
 
     const q = QUOTES[seed % QUOTES.length];
-    document.getElementById("qt-txt").textContent = '"' + q.q + '"';
-    document.getElementById("qt-auth").textContent = "— " + q.a;
-    const quoteStr = '"' + q.q + '" — ' + q.a;
+    set("qt-txt", '"' + q.q + '"');
+    set("qt-auth", "— " + q.a);
+    window.quoteStr = '"' + q.q + '" — ' + q.a;
 
     const m = MEMES[seed % MEMES.length];
-    document.getElementById("mm-img").src = mHost + m.f;
-    document.getElementById("mm-hint").textContent = "Hint: " + m.h;
+    const imgEl = document.getElementById("mm-img");
+    if (imgEl) imgEl.src = mHost + m.f;
+    set("mm-hint", "Hint: " + m.h);
 
-    function copyTxt(t) { if (navigator.clipboard) navigator.clipboard.writeText(t); }
+    window.copyTxt = t => { if (navigator.clipboard && t) navigator.clipboard.writeText(t); };
 
     const target = WORDS[seed % WORDS.length];
     let guesses = [];
@@ -1774,6 +1768,7 @@ if (updatesBtn && updatesBox) {
 
     function drawWordle() {
       const box = document.getElementById("dw-grid");
+      if (!box) return;
       box.innerHTML = "";
       for (let r = 0; r < 6; r++) {
         const row = document.createElement("div");
@@ -1787,52 +1782,51 @@ if (updatesBtn && updatesBox) {
         }
         box.appendChild(row);
       }
-      if (guesses.includes(target)) document.getElementById("dw-st").textContent = "Solved in " + guesses.length + "/6!";
-      else if (guesses.length >= 6) document.getElementById("dw-st").textContent = "Word was " + target;
+      if (guesses.includes(target)) set("dw-st", "Solved in " + guesses.length + "/6!");
+      else if (guesses.length >= 6) set("dw-st", "Word was " + target);
     }
 
-    function guessWord() {
-      const inp = document.getElementById("dw-in"), val = inp.value.trim().toUpperCase().replace(/[^A-Z]/g, "");
+    window.guessWord = function() {
+      const inp = document.getElementById("dw-in");
+      if (!inp) return;
+      const val = inp.value.trim().toUpperCase().replace(/[^A-Z]/g, "");
       if (guesses.includes(target) || guesses.length >= 6 || val.length !== 5) return;
       guesses.push(val);
       try { localStorage.setItem("ddg_w_" + dKey, JSON.stringify(guesses)); } catch (e) {}
-      inp.value = ""; drawWordle();
-    }
+      inp.value = "";
+      drawWordle();
+    };
 
-    function shareWord() {
+    window.shareWord = function() {
       const txt = "DeclanDaGoat Wordle (" + dKey + ")\n" + guesses.map(g => score(g).map(c => c === "#16a34a" ? "🟩" : c === "#ca8a04" ? "🟨" : "⬛").join("")).join("\n");
-      copyTxt(txt); document.getElementById("dw-st").textContent = "Copied!";
-    }
+      window.copyTxt(txt);
+      set("dw-st", "Copied!");
+    };
 
-    function revealMeme() {
-      document.getElementById("mm-img").style.filter = "blur(0px)";
-      document.getElementById("mm-st").textContent = "Answer: " + m.ans[0].toUpperCase();
-    }
+    window.revealMeme = function() {
+      if (imgEl) imgEl.style.filter = "blur(0px)";
+      set("mm-st", "Answer: " + m.ans[0].toUpperCase());
+    };
 
-    function guessMeme() {
-      const val = document.getElementById("mm-in").value.trim().toLowerCase();
+    window.guessMeme = function() {
+      const inp = document.getElementById("mm-in");
+      if (!inp) return;
+      const val = inp.value.trim().toLowerCase();
       if (!val) return;
-      if (m.ans.some(a => val.includes(a) || (a.includes(val) && val.length >= 4))) revealMeme();
-      else document.getElementById("mm-st").textContent = "Not quite — try again!";
-    }
+      if (m.ans.some(a => val.includes(a) || (a.includes(val) && val.length >= 4))) window.revealMeme();
+      else set("mm-st", "Not quite — try again!");
+    };
 
-    function openDailyTab() {
-      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      document.getElementById("view-daily").classList.add("active");
-      document.getElementById("daily-tab-btn").classList.add("active");
-    }
-
-    document.querySelectorAll(".bottom-tabs .tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.getElementById("daily-tab-btn").classList.remove("active");
-      });
-    });
-
-    document.getElementById("dw-in").onkeydown = e => { if (e.key === "Enter") guessWord(); };
-    document.getElementById("mm-in").onkeydown = e => { if (e.key === "Enter") guessMeme(); };
+    const dwIn = document.getElementById("dw-in");
+    const mmIn = document.getElementById("mm-in");
+    if (dwIn) dwIn.onkeydown = e => { if (e.key === "Enter") window.guessWord(); };
+    if (mmIn) mmIn.onkeydown = e => { if (e.key === "Enter") window.guessMeme(); };
     drawWordle();
+  })();
   </script>
+</body>
+</html>
+
 
 </body>
 </html>
