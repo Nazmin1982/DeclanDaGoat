@@ -1706,7 +1706,10 @@ if (updatesBtn && updatesBox) {
     <script>
   (function () {
     // 7. DAILY HUB (Quran, Quote, Wordle, Guess The Meme)
-    var now = new Date(), dateKey = now.toISOString().slice(0, 10), seed = Math.floor(now.getTime() / 86400000);
+        var now = new Date();
+    var localMs = now.getTime() - (now.getTimezoneOffset() * 60000);
+    var dateKey = new Date(localMs).toISOString().slice(0, 10);
+    var seed = Math.floor(localMs / 86400000);
     var datePill = document.getElementById('date-pill');
     if (datePill) datePill.textContent = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
