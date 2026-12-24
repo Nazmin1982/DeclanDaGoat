@@ -1732,10 +1732,11 @@ if (updatesBtn && updatesBox) {
       { full: "https://i.imgflip.com/6ahqmo.jpg", h: "Goofy ahh edited face with a long nose", ans: ["quandale dingle", "quandale", "dingle"] }
     ];
 
-    const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
-    const now = new Date();
-    const seed = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
-    const dKey = now.toISOString().slice(0, 10);
+        const now = new Date();
+    const localMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const seed = Math.round(localMidnight.getTime() / 86400000);
+    const dKey = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+
     set("date-pill", dKey);
 
     try {
