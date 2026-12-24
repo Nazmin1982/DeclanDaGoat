@@ -1704,138 +1704,119 @@ if (updatesBtn && updatesBox) {
     })();
   </script>
     <script>
-  window.addEventListener("DOMContentLoaded", function() {
-    const VERSES = [
-      { ar: "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا", en: "For indeed, with hardship [will be] ease.", ref: "Surah Ash-Sharh 94:5" },
-      { ar: "وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَىٰ", en: "And your Lord is going to give you, and you will be satisfied.", ref: "Surah Ad-Duhaa 93:5" },
-      { ar: "لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا", en: "Allah does not charge a soul except [with that within] its capacity.", ref: "Surah Al-Baqarah 2:286" }
-    ];
-
-    const QUOTES = [
-      { q: "Discipline is choosing between what you want now and what you want most.", a: "Abraham Lincoln" },
-      { q: "mr vecchio is the tuffest.", a: "DeclanDaGoat Dev Team" },
-      { q: "Small progress every day adds up to big results.", a: "Unknown" }
-    ];
-
-    const WORDS = ["CHESS", "SIGMA", "GOATS", "BRAIN", "LIGHT", "CROWN", "STORM", "PIZZA"];
-    const mHost = atob("aHR0cHM6Ly9pLmltZ2ZsaXAuY29tLw==");
-
-    const MEMES = [
-      { f: "https://i.imgflip.com/9au02y.jpg", h: "an anthropomorphic brown dog", ans: ["chill guy", "just a chill guy"] },
-      { f: "https://i.imgflip.com/80gesa.jpg", h: "Soldier staring", ans: ["thousand yard stare", "stare", "soldier"] },
-      { full: "https://i.imgflip.com/adbev5.jpg", h: "Goofy ahh dancing at McDonald's", ans: ["shimmy shimmy ya", "mcdonalds", "shimmy"] },
-      { f: "https://i.imgflip.com/3bdd27.jpg", h: "ULTIMATE SIGMA", ans: ["gigachad", "chad", "sigma"] },
-      { full: "https://i.imgflip.com/9jc4vl.png", h: "MENACING BLACK CAT", ans: ["evil larry", "larry"] },
-      { f: "3si4.jpg", h: "Little girl giving side-eye in the car", ans: ["side eye", "side eye chloe", "chloe"] },
-      { full: "https://i.ytimg.com/vi/KK5uGdYGo80/mqdefault.jpg", h: "Tuff Tom & Jerry", ans: ["tuff tom", "yara yara", "phonk tom", "tom"] },
-      { full: "https://i.imgflip.com/6ahqmo.jpg", h: "Goofy ahh long nose", ans: ["quandale dingle", "quandale", "dingle"] },
-        {full: "https://media.tenor.com/EVvJPA-AfGIAAAAe/micheal-storen-my-honest-reaction.png" h: "most majestic being on earth", ans: ["micheal storen","micheal"]} ];
-
-    const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
-    const now = new Date();
-    const localMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const seed = Math.round(localMidnight.getTime() / 86400000);
-    const dKey = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
-
-    set("date-pill", dKey);
+  (function () {
+    // 7. DAILY HUB (Quran, Quote, Wordle, Guess The Meme)
+    var now = new Date(), dateKey = now.toISOString().slice(0, 10), seed = Math.floor(now.getTime() / 86400000);
+    var datePill = document.getElementById('date-pill');
+    if (datePill) datePill.textContent = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
     try {
-      const lv = parseInt(localStorage.getItem("ddg_lv") || "0", 10);
-      let sk = parseInt(localStorage.getItem("ddg_sk") || "0", 10);
-      sk = (lv === seed - 1) ? sk + 1 : (lv === seed ? sk : 1);
-      localStorage.setItem("ddg_lv", seed);
-      localStorage.setItem("ddg_sk", sk);
-      set("streak-pill", "🔥 " + sk + " Day Streak");
+      var last = localStorage.getItem('ddg_lv'), st = parseInt(localStorage.getItem('ddg_st') || '1', 10);
+      var yest = new Date(now.getTime() - 86400000).toISOString().slice(0, 10);
+      if (last === yest) st++; else if (last !== dateKey) st = 1;
+      localStorage.setItem('ddg_lv', dateKey); localStorage.setItem('ddg_st', st);
+      document.getElementById('streak-pill').textContent = '🔥 ' + st + (st === 1 ? ' Day' : ' Days');
     } catch (e) {}
 
-    const v = VERSES[seed % VERSES.length];
-    set("dq-ar", v.ar);
-    set("dq-en", '"' + v.en + '"');
-    set("dq-ref", "— " + v.ref);
-    window.verseStr = v.ar + '\n"' + v.en + '" — ' + v.ref;
+    // Daily Quran Verse
+    var verses = [
+      { ar: "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا", en: "For indeed, with hardship will be ease.", ref: "Quran 94:5" },
+      { ar: "وَهُوَ مَعَكُمْ أَيْنَ مَا كُنتُمْ", en: "And He is with you wherever you are.", ref: "Quran 57:4" },
+      { ar: "لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا", en: "Allah does not burden a soul beyond that it can bear.", ref: "Quran 2:286" },
+      { ar: "فَاذْكُرُونِي أَذْكُرْكُمْ", en: "So remember Me; I will remember you.", ref: "Quran 2:152" },
+      { ar: "وَقُل رَّبِّ زِدْنِي عِلْمًا", en: "And say, 'My Lord, increase me in knowledge.'", ref: "Quran 20:114" }
+    ], v = verses[seed % verses.length];
+    document.getElementById('dq-ar').textContent = v.ar;
+    document.getElementById('dq-en').textContent = '"' + v.en + '"';
+    document.getElementById('dq-ref').textContent = v.ref;
+    window.verseStr = v.ar + ' — "' + v.en + '" (' + v.ref + ')';
 
-    const q = QUOTES[seed % QUOTES.length];
-    set("qt-txt", '"' + q.q + '"');
-    set("qt-auth", "— " + q.a);
-    window.quoteStr = '"' + q.q + '" — ' + q.a;
+    // Daily Quote
+    var quotes = [
+      { t: "Discipline is choosing between what you want now and what you want most.", a: "Abraham Lincoln" },
+      { t: "Do not pray for an easy life, pray for the strength to endure a difficult one.", a: "Bruce Lee" },
+      { t: "We suffer more often in imagination than in reality.", a: "Seneca" },
+      { t: "Success is the sum of small efforts, repeated day in and day out.", a: "Robert Collier" },
+      { t: "It always seems impossible until it's done.", a: "Nelson Mandela" }
+    ], q = quotes[seed % quotes.length];
+    document.getElementById('qt-txt').textContent = '"' + q.t + '"';
+    document.getElementById('qt-auth').textContent = '— ' + q.a;
+    window.quoteStr = '"' + q.t + '" — ' + q.a;
+    window.copyTxt = function (s) { if (s) navigator.clipboard.writeText(s); };
 
-    const m = MEMES[seed % MEMES.length];
-    const imgEl = document.getElementById("mm-img");
-    if (imgEl) imgEl.src = m.full ? m.full : (mHost + m.f);
-    set("mm-hint", "Hint: " + m.h);
+    // Daily Wordle
+    var words = ["SIGMA", "CHESS", "GOATS", "ROYAL", "SLATE", "CROWN", "BLITZ", "STORM", "ALPHA", "SWORD"];
+    var target = words[seed % words.length], guesses = [], wOver = false;
+    var grid = document.getElementById('dw-grid'), dwIn = document.getElementById('dw-in');
+    if (dwIn) dwIn.onkeydown = function (e) { if (e.key === 'Enter') window.guessWord(); };
 
-    window.copyTxt = t => { if (navigator.clipboard && t) navigator.clipboard.writeText(t); };
-
-    const target = WORDS[seed % WORDS.length];
-    let guesses = [];
-    try { guesses = JSON.parse(localStorage.getItem("ddg_w_" + dKey) || "[]"); } catch (e) {}
-
-    function score(g) {
-      const res = Array(5).fill("#334155"), t = target.split("");
-      for (let i = 0; i < 5; i++) if (g[i] === t[i]) { res[i] = "#16a34a"; t[i] = null; }
-      for (let i = 0; i < 5; i++) if (res[i] !== "#16a34a" && t.includes(g[i])) { res[i] = "#ca8a04"; t[t.indexOf(g[i])] = null; }
-      return res;
-    }
-
-    function drawWordle() {
-      const box = document.getElementById("dw-grid");
-      if (!box) return;
-      box.innerHTML = "";
-      for (let r = 0; r < 6; r++) {
-        const row = document.createElement("div");
-        row.style.cssText = "display:grid;grid-template-columns:repeat(5,36px);gap:4px;";
-        const g = guesses[r] || "", cols = g ? score(g) : [];
-        for (let c = 0; c < 5; c++) {
-          const cell = document.createElement("div");
-          cell.style.cssText = "display:flex;align-items:center;justify-content:center;border-radius:6px;border:1px solid rgba(255,255,255,0.18);font-family:monospace;font-weight:800;font-size:15px;background:" + (cols[c] || "rgba(255,255,255,0.06)");
-          cell.textContent = g[c] || "";
-          row.appendChild(cell);
+    function drawGrid() {
+      grid.innerHTML = '';
+      for (var r = 0; r < 6; r++) {
+        var row = document.createElement('div');
+        row.style.cssText = 'display:grid;grid-template-columns:repeat(5,36px);gap:4px;';
+        var g = guesses[r] || '';
+        for (var c = 0; c < 5; c++) {
+          var cell = document.createElement('div'), ch = g[c] || '';
+          var bg = 'rgba(255,255,255,0.06)', bd = 'rgba(205,211,219,0.2)';
+          if (g) {
+            if (ch === target[c]) { bg = '#16a34a'; bd = '#22c55e'; }
+            else if (target.indexOf(ch) !== -1) { bg = '#ca8a04'; bd = '#eab308'; }
+            else { bg = '#334155'; bd = '#475569'; }
+          }
+          cell.style.cssText = 'display:flex;align-items:center;justify-content:center;font-family:"JetBrains Mono",monospace;font-weight:800;font-size:15px;border-radius:6px;background:' + bg + ';border:1px solid ' + bd + ';color:#fff;';
+          cell.textContent = ch; row.appendChild(cell);
         }
-        box.appendChild(row);
+        grid.appendChild(row);
       }
-      if (guesses.includes(target)) set("dw-st", "Solved in " + guesses.length + "/6!");
-      else if (guesses.length >= 6) set("dw-st", "Word was " + target);
     }
+    drawGrid();
 
-    window.guessWord = function() {
-      const inp = document.getElementById("dw-in");
-      if (!inp) return;
-      const val = inp.value.trim().toUpperCase().replace(/[^A-Z]/g, "");
-      if (guesses.includes(target) || guesses.length >= 6 || val.length !== 5) return;
-      guesses.push(val);
-      try { localStorage.setItem("ddg_w_" + dKey, JSON.stringify(guesses)); } catch (e) {}
-      inp.value = "";
-      drawWordle();
+    window.guessWord = function () {
+      if (wOver) return;
+      var st = document.getElementById('dw-st'), val = dwIn.value.trim().toUpperCase();
+      if (!/^[A-Z]{5}$/.test(val)) { st.textContent = 'Enter a 5-letter word!'; return; }
+      guesses.push(val); dwIn.value = ''; drawGrid();
+      if (val === target) { st.textContent = 'Solved in ' + guesses.length + '/6!'; st.style.color = '#a3e635'; wOver = true; }
+      else if (guesses.length >= 6) { st.textContent = 'Word was ' + target; st.style.color = '#f87171'; wOver = true; }
+      else st.textContent = (6 - guesses.length) + ' tries left';
     };
 
-    window.shareWord = function() {
-      const txt = "DeclanDaGoat Wordle (" + dKey + ")\n" + guesses.map(g => score(g).map(c => c === "#16a34a" ? "🟩" : c === "#ca8a04" ? "🟨" : "⬛").join("")).join("\n");
-      window.copyTxt(txt);
-      set("dw-st", "Copied!");
+    window.shareWord = function () {
+      var out = 'DeclanDaGoat Wordle (' + dateKey + ') ' + guesses.length + '/6\n' + guesses.map(function (g) {
+        return g.split('').map(function (ch, i) { return ch === target[i] ? '🟩' : target.indexOf(ch) !== -1 ? '🟨' : '⬛'; }).join('');
+      }).join('\n');
+      navigator.clipboard.writeText(out);
+      document.getElementById('dw-st').textContent = 'Copied result!';
     };
 
-    window.revealMeme = function() {
-      if (imgEl) imgEl.style.filter = "blur(0px)";
-      set("mm-st", "Answer: " + m.ans[0].toUpperCase());
-    };
+    // Daily Guess The Meme
+    var memes = [
+      { url: 'https://i.imgflip.com/9jc4vl.png', ans: ['Evil Larry', 'Larry'], hint: 'Too menacing for a hint' },
+      { url: 'https://i.imgflip.com/adbev5.jpg', ans: ['shimmy shimmy ya', 'shimmy ya'], hint: 'Dancing At Mcdonalds ' },
+      { url: 'https://i.imgflip.com/6ahqmo.jpg', ans: ['Quandale Dingle', 'Quandale'], hint: 'Goofy ahh long nosed dude' },
+      { url: 'https://media.tenor.com/EVvJPA-AfGIAAAAe/micheal-storen-my-honest-reaction.png', ans: ['micheal', 'micheal storen', 'michael'], hint: 'Most Majestic Living Being On Earth' }
+    ], mm = memes[seed % memes.length], blur = 14;
+    var mmImg = document.getElementById('mm-img'), mmSt = document.getElementById('mm-st'), mmIn = document.getElementById('mm-in');
+    mmImg.src = mm.url;
+    document.getElementById('mm-hint').textContent = 'Hint: ' + mm.hint;
+    if (mmIn) mmIn.onkeydown = function (e) { if (e.key === 'Enter') window.guessMeme(); };
 
-    window.guessMeme = function() {
-      const inp = document.getElementById("mm-in");
-      if (!inp) return;
-      const val = inp.value.trim().toLowerCase();
+    window.guessMeme = function () {
+      var val = mmIn.value.trim().toLowerCase();
       if (!val) return;
-      if (m.ans.some(a => val.includes(a) || (a.includes(val) && val.length >= 4))) window.revealMeme();
-      else set("mm-st", "Not quite — try again!");
+      if (mm.ans.some(function (a) { return val.indexOf(a) !== -1 || (a.indexOf(val) !== -1 && val.length >= 4); })) {
+        mmImg.style.filter = 'blur(0px)'; mmSt.style.color = '#a3e635'; mmSt.textContent = 'Correct! (' + mm.ans[0].toUpperCase() + ')';
+      } else {
+        blur = Math.max(2, blur - 4); mmImg.style.filter = 'blur(' + blur + 'px)';
+        mmSt.style.color = '#f87171'; mmSt.textContent = 'Nope! Unblurred slightly—try again.';
+      }
     };
 
-    const dwIn = document.getElementById("dw-in");
-    const mmIn = document.getElementById("mm-in");
-    if (dwIn) dwIn.onkeydown = e => { if (e.key === "Enter") window.guessWord(); };
-    if (mmIn) mmIn.onkeydown = e => { if (e.key === "Enter") window.guessMeme(); };
-    drawWordle();
-  });
+    window.revealMeme = function () {
+      mmImg.style.filter = 'blur(0px)'; mmSt.style.color = '#fde047'; mmSt.textContent = 'Answer: ' + mm.ans[0].toUpperCase();
+    };
+  })();
   </script>
 </body>
 </html>
-
-    
