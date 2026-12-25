@@ -1847,37 +1847,94 @@ if (updatesBtn && updatesBox) {
 </div>
 </div>
 </div>
+<!-- REPLACE YOUR PREVIOUS <script>...</script> WITH THIS -->
 <script>
 (function(){
-var r=JSON.parse(localStorage.getItem("ddg_r")||"[]"),c=JSON.parse(localStorage.getItem("ddg_c")||"[]"),dOk=0,oOk=0;
-var ub=document.getElementById("updates-btn"),ux=document.getElementById("updates-box");
-if(ub&&ux)ub.onclick=function(){ux.style.display=ux.style.display==="block"?"none":"block";};
-var gg=document.querySelector("#view-games .glass-panel:last-child div[style*='grid-template-columns']");
-if(gg){var vc=document.createElement("div");vc.style.cssText="background:rgba(250,204,21,.12);border:1px solid #facc15;border-radius:10px;padding:12px;display:flex;flex-direction:column;justify-content:center;gap:5px;text-align:center;cursor:pointer";vc.innerHTML="<div style='font-size:24px'>👑</div><div style='font-weight:700;font-size:14px;color:#facc15'>Request a Game</div><div style='font-size:11px;opacity:.8'>Tap to submit</div>";vc.onclick=function(){var n=prompt("Nickname:");if(!n)return;var g=prompt("Game to add:");if(!g)return;r.push({n:n,g:g,s:"new"});sv();alert("Sent! Press Ctrl+Shift+M to view.");};gg.appendChild(vc);}
-function sv(){localStorage.setItem("ddg_r",JSON.stringify(r));localStorage.setItem("ddg_c",JSON.stringify(c));rn();}
-function rn(){
-document.getElementById("st-st").textContent="VIPs: "+r.length+" | Est: $"+(r.length*1.35).toFixed(2);
-var dl=document.getElementById("st-dl"),ol=document.getElementById("st-ol");dl.innerHTML="";ol.innerHTML="";
-r.forEach(function(it,i){
-var d1=document.createElement("div");d1.style.cssText="display:flex;justify-content:space-between;background:#252a32;padding:5px 8px;border-radius:5px;font-size:12px";d1.innerHTML="<span><b>"+it.n+"</b>: "+it.g+"</span>";
-var b1=document.createElement("button");b1.textContent=it.s==="new"?"Pass to Owner":(it.s==="dev"?"Sent ⏳":"Official ✓");b1.onclick=function(){if(it.s==="new"){it.s="dev";sv();}};d1.appendChild(b1);dl.appendChild(d1);
-var d2=document.createElement("div");d2.style.cssText="display:flex;justify-content:space-between;background:#252a32;padding:5px 8px;border-radius:5px;font-size:12px";d2.innerHTML="<span><b>"+it.g+"</b> ("+it.n+") • "+it.s+"</span>";
-var bx=document.createElement("div"),b2=document.createElement("button");b2.textContent=it.s==="live"?"Official ✓":"Make Official";b2.onclick=function(){it.s="live";sv();};
-var dx=document.createElement("button");dx.textContent="X";dx.onclick=function(){r.splice(i,1);sv();};bx.appendChild(b2);bx.appendChild(dx);d2.appendChild(bx);ol.appendChild(d2);
-});
-["st-cd","st-co"].forEach(function(id){var b=document.getElementById(id);b.innerHTML="";c.forEach(function(m){var d=document.createElement("div");d.innerHTML="<b>"+m.f+":</b> "+m.x;b.appendChild(d);});});
-}
-window.addEventListener("keydown",function(e){if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==="m"){e.preventDefault();document.getElementById("st-mod").style.display="flex";rn();}});
-var pl=document.querySelector(".hud-top-left");if(pl)pl.onclick=function(e){if(e.detail===3){document.getElementById("st-mod").style.display="flex";rn();}};
-document.getElementById("st-db").onclick=function(){if(!dOk){if(prompt("Dev PIN (1234):")!=="1234")return alert("Wrong PIN");dOk=1;}document.getElementById("st-dv").style.display="flex";document.getElementById("st-ov").style.display="none";};
-document.getElementById("st-ob").onclick=function(){if(!oOk){if(prompt("Owner PIN (9999):")!=="9999")return alert("Wrong PIN");oOk=1;}document.getElementById("st-ov").style.display="flex";document.getElementById("st-dv").style.display="none";};
-document.getElementById("st-bcb").onclick=function(){var m=document.getElementById("st-bc").value.trim();if(!m)return;document.getElementById("ddg-al-t").textContent="📢 "+m;document.getElementById("ddg-al").style.display="flex";document.getElementById("st-bc").value="";};
-document.getElementById("st-dmb").onclick=function(){var x=document.getElementById("st-dm").value.trim();if(!x)return;c.push({f:"🛠️ "+(document.getElementById("st-dn").value.trim()||"Dev"),x:x});document.getElementById("st-dm").value="";sv();};
-document.getElementById("st-omb").onclick=function(){var x=document.getElementById("st-om").value.trim();if(!x)return;c.push({f:"👑 Owner",x:x});document.getElementById("st-om").value="";sv();};
-document.getElementById("st-ex").onclick=function(){alert(JSON.stringify({r:r,c:c},null,2));};
-document.getElementById("st-wp").onclick=function(){r=[];c=[];sv();};
+  var DB = "https://firebaseio.com"; // <-- PASTE YOUR FIREBASE URL HERE
+  var r = [], c = [], dOk = 0, oOk = 0, lastAlert = "";
+
+  var ub = document.getElementById("updates-btn"), ux = document.getElementById("updates-box");
+  if(ub && ux) ub.onclick = function(){ ux.style.display = ux.style.display === "block" ? "none" : "block"; };
+
+  var gg = document.querySelector("#view-games .glass-panel:last-child div[style*='grid-template-columns']");
+  if(gg){
+    var vc = document.createElement("div");
+    vc.style.cssText = "background:rgba(250,204,21,.12);border:1px solid #facc15;border-radius:10px;padding:12px;display:flex;flex-direction:column;justify-content:center;gap:5px;text-align:center;cursor:pointer";
+    vc.innerHTML = "<div style='font-size:24px'>👑</div><div style='font-weight:700;font-size:14px;color:#facc15'>Request a Game</div><div style='font-size:11px;opacity:.8'>Tap to submit live</div>";
+    vc.onclick = function(){
+      var n = prompt("Nickname:"); if(!n) return;
+      var g = prompt("Game to add:"); if(!g) return;
+      r.push({n:n, g:g, s:"new"}); sv(); alert("Sent live to Dev & Owner!");
+    };
+    gg.appendChild(vc);
+  }
+
+  function sv(){
+    fetch(DB + "/vault.json", { method:"PUT", body:JSON.stringify({r:r, c:c}) }).then(rn);
+  }
+
+  function sync(){
+    if(DB.indexOf("YOUR-PROJECT") > -1) return;
+    fetch(DB + "/vault.json").then(function(res){ return res.json(); }).then(function(data){
+      if(!data) return;
+      r = data.r || []; c = data.c || [];
+      if(data.alert && data.alert.id !== lastAlert){
+        lastAlert = data.alert.id;
+        document.getElementById("ddg-al-t").textContent = "📢 " + data.alert.msg;
+        document.getElementById("ddg-al").style.display = "flex";
+      }
+      rn();
+    });
+  }
+  setInterval(sync, 2500); // Syncs all open tabs & Chromebooks every 2.5 seconds
+
+  function rn(){
+    document.getElementById("st-st").textContent = "VIPs: " + r.length + " | Est: $" + (r.length * 1.35).toFixed(2);
+    var dl = document.getElementById("st-dl"), ol = document.getElementById("st-ol");
+    dl.innerHTML = ""; ol.innerHTML = "";
+    r.forEach(function(it, i){
+      var d1 = document.createElement("div");
+      d1.style.cssText = "display:flex;justify-content:space-between;background:#252a32;padding:5px 8px;border-radius:5px;font-size:12px";
+      d1.innerHTML = "<span><b>" + it.n + "</b>: " + it.g + "</span>";
+      var b1 = document.createElement("button");
+      b1.textContent = it.s === "new" ? "Pass to Owner" : (it.s === "dev" ? "Sent ⏳" : "Official ✓");
+      b1.onclick = function(){ if(it.s === "new"){ it.s = "dev"; sv(); } };
+      d1.appendChild(b1); dl.appendChild(d1);
+
+      var d2 = document.createElement("div");
+      d2.style.cssText = "display:flex;justify-content:space-between;background:#252a32;padding:5px 8px;border-radius:5px;font-size:12px";
+      d2.innerHTML = "<span><b>" + it.g + "</b> (" + it.n + ") • " + it.s + "</span>";
+      var bx = document.createElement("div"), b2 = document.createElement("button");
+      b2.textContent = it.s === "live" ? "Official ✓" : "Make Official";
+      b2.onclick = function(){ it.s = "live"; sv(); };
+      var dx = document.createElement("button"); dx.textContent = "X";
+      dx.onclick = function(){ r.splice(i, 1); sv(); };
+      bx.appendChild(b2); bx.appendChild(dx); d2.appendChild(bx); ol.appendChild(d2);
+    });
+    ["st-cd","st-co"].forEach(function(id){
+      var b = document.getElementById(id); b.innerHTML = "";
+      c.forEach(function(m){ var d = document.createElement("div"); d.innerHTML = "<b>" + m.f + ":</b> " + m.x; b.appendChild(d); });
+    });
+  }
+
+  window.addEventListener("keydown", function(e){ if(e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "m"){ e.preventDefault(); document.getElementById("st-mod").style.display = "flex"; sync(); } });
+  var pl = document.querySelector(".hud-top-left");
+  if(pl) pl.onclick = function(e){ if(e.detail === 3){ document.getElementById("st-mod").style.display = "flex"; sync(); } };
+  document.getElementById("st-db").onclick = function(){ if(!dOk){ if(prompt("Dev PIN (1234):") !== "1234") return alert("Wrong PIN"); dOk = 1; } document.getElementById("st-dv").style.display = "flex"; document.getElementById("st-ov").style.display = "none"; };
+  document.getElementById("st-ob").onclick = function(){ if(!oOk){ if(prompt("Owner PIN (9999):") !== "9999") return alert("Wrong PIN"); oOk = 1; } document.getElementById("st-ov").style.display = "flex"; document.getElementById("st-dv").style.display = "none"; };
+  document.getElementById("st-bcb").onclick = function(){
+    var m = document.getElementById("st-bc").value.trim(); if(!m) return;
+    fetch(DB + "/vault/alert.json", { method:"PUT", body:JSON.stringify({id:Date.now(), msg:m}) }).then(sync);
+    document.getElementById("st-bc").value = "";
+  };
+  document.getElementById("st-dmb").onclick = function(){ var x = document.getElementById("st-dm").value.trim(); if(!x) return; c.push({f:"🛠️ " + (document.getElementById("st-dn").value.trim() || "Dev"), x:x}); document.getElementById("st-dm").value = ""; sv(); };
+  document.getElementById("st-omb").onclick = function(){ var x = document.getElementById("st-om").value.trim(); if(!x) return; c.push({f:"👑 Owner", x:x}); document.getElementById("st-om").value = ""; sv(); };
+  document.getElementById("st-ex").onclick = function(){ alert(JSON.stringify({r:r, c:c}, null, 2)); };
+  document.getElementById("st-wp").onclick = function(){ r = []; c = []; sv(); };
+  sync();
 })();
 </script>
+
 
 </body>
 </html>
