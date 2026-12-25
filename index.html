@@ -1938,8 +1938,8 @@ if (updatesBtn && updatesBox) {
   window.addEventListener("keydown", function(e){ if(e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "m"){ e.preventDefault(); document.getElementById("st-mod").style.display = "flex"; rn(); } });
   var pl = document.querySelector(".hud-top-left");
   if(pl) pl.onclick = function(e){ if(e.detail === 3){ document.getElementById("st-mod").style.display = "flex"; rn(); } };
-  document.getElementById("st-db").onclick = function(){ if(!dOk){ if(prompt("Dev PIN (#086.dev.72):") !== "#086.dev.72") return alert("Wrong PIN"); dOk = 1; } document.getElementById("st-dv").style.display = "flex"; document.getElementById("st-ov").style.display = "none"; };
-  document.getElementById("st-ob").onclick = function(){ if(!oOk){ if(prompt("Owner PIN (#041.owner.39):") !== "#041.owner.39") return alert("Wrong PIN"); oOk = 1; } document.getElementById("st-ov").style.display = "flex"; document.getElementById("st-dv").style.display = "none"; };
+  document.getElementById("st-db").onclick = function(){ if(!dOk){ if(prompt("Dev PIN:") !== "#086.dev.72") return alert("Wrong PIN"); dOk = 1; } document.getElementById("st-dv").style.display = "flex"; document.getElementById("st-ov").style.display = "none"; };
+  document.getElementById("st-ob").onclick = function(){ if(!oOk){ if(prompt("Owner PIN:") !== "#041.owner.39") return alert("Wrong PIN"); oOk = 1; } document.getElementById("st-ov").style.display = "flex"; document.getElementById("st-dv").style.display = "none"; };
   document.getElementById("st-bcb").onclick = function(){
     var m = document.getElementById("st-bc").value.trim(); if(!m) return;
     var al = {id:Date.now(), msg:m}; showAlert(m); sv(al);
