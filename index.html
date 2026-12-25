@@ -927,7 +927,7 @@
     'const wBase=atob("aHR0cHM6Ly91cGxvYWQud2lraW1lZGlhLm9yZy93aWtpcGVkaWEvY29tbW9ucy8=");',
     'const SVG={wp:"4/45/Chess_plt45.svg",wn:"7/70/Chess_nlt45.svg",wb:"b/b1/Chess_blt45.svg",wr:"7/72/Chess_rlt45.svg",wq:"1/15/Chess_qlt45.svg",wk:"4/42/Chess_klt45.svg",bp:"c/c7/Chess_pdt45.svg",bn:"e/ef/Chess_ndt45.svg",bb:"9/98/Chess_bdt45.svg",br:"f/ff/Chess_rdt45.svg",bq:"4/47/Chess_qdt45.svg",bk:"f/f0/Chess_kdt45.svg"};',
     'let game,me=null,sel=null,hints=new Array(),last=null,peer=null,conn=null,over=false,tIdx=0,myElo=parseInt(localStorage.getItem("ddg_elo_400")||"400",10),oppElo=400;',
-    'let rookSfx=new Audio("the-rook.mp3");',
+    'let rookSfx=new Audio("/the rooooook.mp3");',
     'function loadRookMp3(e){const f=e.target.files[0];if(f){rookSfx=new Audio(URL.createObjectURL(f));addChat("System","Loaded Rook SFX: "+f.name)}}',
     'function checkRookSac(m){if(m.piece==="r"&&game.moves({verbose:true}).some(x=>x.to===m.to)){rookSfx.currentTime=0;rookSfx.play().catch(()=>{});addChat("System","🔥 HE SACRIFICED... THE ROOOOK!!")}}',
     'const files="abcdefgh",ranks="87654321",LOBBY="ddg-chess-qm-1",TH=["","theme-green","theme-neon"],TN=["Slate","Green","Neon"];',
