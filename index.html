@@ -687,7 +687,8 @@
   <!-- Top-Right Quick Controls -->
   <div class="hud-top-right">
     <button type="button" id="theme-btn" class="mini-btn" title= "Switch theme: SLATE, PITCH, ABYSS, FOREST"> THEME: SLATE</button>
-    <button type="button" id="weather-btn" class="mini-btn" title="Switch weather: Rain, Snow, or Clear">WEATHER: SNOW</button>
+    <button type="button" id="weather-btn" class="mini-btn" title="Switch weather: Rain, Snow, or Clear">WEATHER: RAIN
+  </button>
     <button type="button" id="panic-btn" class="mini-btn" title="Quick cloak tab title">cloak (beta)</button>
   </div>
   
@@ -1333,7 +1334,7 @@ if (updatesBtn && updatesBox) {
       var W, Ht, dpr, particles = [], last = 0;
       var modes = ['rain', 'snow', 'off'];
       var modeLabels = { rain: 'WEATHER: RAIN', snow: 'WEATHER: SNOW', off: 'WEATHER: OFF' };
-      var weatherMode = 'snow';
+      var weatherMode = 'RAIN';
 
       function makeSnow(anywhere) {
         var z = Math.random();
