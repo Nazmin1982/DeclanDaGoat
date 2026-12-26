@@ -1856,19 +1856,6 @@ if (updatesBtn && updatesBox) {
   var ub = document.getElementById("updates-btn"), ux = document.getElementById("updates-box");
   if(ub && ux) ub.onclick = function(){ ux.style.display = ux.style.display === "block" ? "none" : "block"; };
 
-  var gg = document.querySelector("#view-games .glass-panel:last-child div[style*='grid-template-columns']");
-  if(gg){
-    var vc = document.createElement("div");
-    vc.style.cssText = "background:rgba(250,204,21,.12);border:1px solid #facc15;border-radius:10px;padding:12px;display:flex;flex-direction:column;justify-content:center;gap:5px;text-align:center;cursor:pointer";
-    vc.innerHTML = "<div style='font-size:24px'>👑</div><div style='font-weight:700;font-size:14px;color:#facc15'>Request a New Game Or Update</div><div style='font-size:11px;opacity:.8'>theres a big chance your game will come out</div>";
-    vc.onclick = function(){
-      var n = prompt("Nickname:"); if(!n) return;
-      var g = prompt("Game to add:"); if(!g) return;
-      r.push({n:n, g:g, s:"new"}); sv(); alert("Sent to Staff Vault!");
-    };
-    gg.appendChild(vc);
-  }
-
   function showAlert(msg){
     document.getElementById("ddg-al-t").textContent = "📢 " + msg;
     document.getElementById("ddg-al").style.display = "flex";
