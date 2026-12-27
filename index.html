@@ -1820,7 +1820,7 @@ if (updatesBtn && updatesBox) {
   })();
   </script>
  
-<!-- STAFF VAULT HTML -->
+<!-- STAFF VAULT -->
 <div id="ddg-al" style="display:none;position:fixed;top:4rem;left:50%;transform:translateX(-50%);z-index:99998;background:#0c4a6e;border:1px solid #38bdf8;color:#e0f2fe;padding:7px 14px;border-radius:99px;font-family:monospace;font-size:12px;gap:10px;align-items:center">
   <span id="ddg-al-t"></span>
   <button type="button" onclick="this.parentElement.style.display='none'" style="background:none;border:0;color:#fff;cursor:pointer">×</button>
@@ -1892,13 +1892,7 @@ if (updatesBtn && updatesBox) {
   </div>
 </div>
 <script>
-  
-<script>
 (function(){
-  if(window.__stVaultLoaded) return;
-  window.__stVaultLoaded = true;
-
-  var DB = ""; 
   var r = JSON.parse(localStorage.getItem("ddg_r") || "[]");
   var c = JSON.parse(localStorage.getItem("ddg_c") || "[]");
   var modes = ["Normal", "Beta UI", "Lockdown"];
@@ -1913,7 +1907,6 @@ if (updatesBtn && updatesBox) {
     var bar = document.getElementById("ddg-mode-bar");
     if(btn) btn.textContent = "Mode: " + m;
     if(!bar) return;
-
     if(m === "Normal"){
       bar.style.display = "none";
       document.body.style.outline = "";
@@ -1925,7 +1918,7 @@ if (updatesBtn && updatesBox) {
       bar.textContent = "🧪 BETA UI ACTIVE";
       document.body.style.outline = "3px solid #a855f7";
       document.body.style.outlineOffset = "-3px";
-    } else if(m === "Lockdown"){
+    } else {
       bar.style.display = "block";
       bar.style.background = "#7f1d1d";
       bar.style.border = "1px solid #f87171";
@@ -1946,11 +1939,6 @@ if (updatesBtn && updatesBox) {
     localStorage.setItem("ddg_c", JSON.stringify(c));
     localStorage.setItem("ddg_m", modes[modeIdx]);
     if(ch) ch.postMessage({r:r, c:c, m:modeIdx, al:alertObj || null});
-    if(DB){
-      var payload = {r:r, c:c, m:modeIdx};
-      if(alertObj) payload.al = alertObj;
-      fetch(DB + "/vault.json", {method:"PUT", body:JSON.stringify(payload)});
-    }
     rn();
   }
 
@@ -2032,8 +2020,14 @@ if (updatesBtn && updatesBox) {
   }
 
   document.addEventListener("click", function(e){
-    var id = e.target && e.target.id;
-    if(!id) return;
+    var target = e.target.closest("button, .hud-top-left");
+    if(!target) return;
+
+    if(target.classList.contains("hud-top-left") && e.detail === 3){
+      document.getElementById("st-mod").style.display = "flex"; rn(); return;
+    }
+
+    var id = target.id;
     if(id === "st-db"){
       if(!dOk){ if(prompt("Dev PIN:") !== "#086.dev.72") return alert("Wrong PIN"); dOk = 1; }
       document.getElementById("st-dv").style.display = "flex"; document.getElementById("st-ov").style.display = "none"; rn();
@@ -2047,8 +2041,8 @@ if (updatesBtn && updatesBox) {
       c = JSON.parse(localStorage.getItem("ddg_c") || "[]");
       modeIdx = Math.max(0, modes.indexOf(localStorage.getItem("ddg_m") || "Normal"));
       rn();
-      e.target.textContent = "Synced ✓";
-      setTimeout(function(){ e.target.textContent = "Sync"; }, 1000);
+      target.textContent = "Synced ✓";
+      setTimeout(function(){ target.textContent = "Sync"; }, 1000);
     } else if(id === "st-vab"){
       var vn = document.getElementById("st-vn").value.trim(), vg = document.getElementById("st-vg").value.trim();
       if(!vn || !vg) return;
@@ -2088,11 +2082,10 @@ if (updatesBtn && updatesBox) {
     }
   });
 
-  var pl = document.querySelector(".hud-top-left");
-  if(pl) pl.onclick = function(e){ if(e.detail === 3){ document.getElementById("st-mod").style.display = "flex"; rn(); } };
   rn();
 })();
 </script>
+
 <script>
 (function(){
   var SB_URL = "https://mifuyhjiwpeitpotifrj.supabase.co";
