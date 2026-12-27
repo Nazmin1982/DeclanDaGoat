@@ -1819,11 +1819,14 @@ if (updatesBtn && updatesBox) {
     };
   })();
   </script>
-  <!-- PASTE RIGHT BEFORE </body> -->
+ 
+<!-- STAFF VAULT HTML -->
 <div id="ddg-al" style="display:none;position:fixed;top:4rem;left:50%;transform:translateX(-50%);z-index:99998;background:#0c4a6e;border:1px solid #38bdf8;color:#e0f2fe;padding:7px 14px;border-radius:99px;font-family:monospace;font-size:12px;gap:10px;align-items:center">
   <span id="ddg-al-t"></span>
   <button type="button" onclick="this.parentElement.style.display='none'" style="background:none;border:0;color:#fff;cursor:pointer">×</button>
 </div>
+
+<div id="ddg-mode-bar" style="display:none;position:fixed;bottom:10px;right:10px;z-index:99997;padding:5px 10px;border-radius:6px;font-family:monospace;font-size:11px;font-weight:700;pointer-events:none"></div>
 
 <div id="st-mod" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(10,12,15,.9);align-items:center;justify-content:center;padding:14px">
   <div style="width:min(720px,100%);max-height:85vh;overflow-y:auto;background:#16191d;border:1px solid #444;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;color:#f1f3f5;font-family:sans-serif">
@@ -1846,14 +1849,12 @@ if (updatesBtn && updatesBox) {
         </div>
       </div>
 
-      <!-- Manual VIP Adder (for DMs / offline requests) -->
       <div style="display:flex;gap:5px">
         <input id="st-vn" placeholder="User Name" style="width:110px;padding:6px;border-radius:6px;border:1px solid #444;background:#0f1115;color:#fff;font-size:12px">
         <input id="st-vg" placeholder="Manual VIP request..." style="flex:1;padding:6px;border-radius:6px;border:1px solid #444;background:#0f1115;color:#fff;font-size:12px">
         <button type="button" id="st-vab" style="padding:6px 10px;border-radius:6px;border:0;background:#22c55e;color:#000;font-weight:700;font-size:12px;cursor:pointer">+ Add VIP</button>
       </div>
 
-      <!-- Suggest Broadcast to Owner -->
       <div style="display:flex;gap:5px">
         <input id="st-drq" placeholder="Suggest broadcast to Owner..." style="flex:1;padding:6px;border-radius:6px;border:1px solid #444;background:#0f1115;color:#fff;font-size:12px">
         <button type="button" id="st-drqb" style="padding:6px 10px;border-radius:6px;border:0;background:#38bdf8;color:#000;font-weight:700;font-size:12px;cursor:pointer">Suggest</button>
@@ -1890,10 +1891,14 @@ if (updatesBtn && updatesBox) {
     </div>
   </div>
 </div>
-
+<script>
+  
 <script>
 (function(){
-  var DB = ""; // Paste your real Firebase URL here later if needed
+  if(window.__stVaultLoaded) return;
+  window.__stVaultLoaded = true;
+
+  var DB = ""; 
   var r = JSON.parse(localStorage.getItem("ddg_r") || "[]");
   var c = JSON.parse(localStorage.getItem("ddg_c") || "[]");
   var modes = ["Normal", "Beta UI", "Lockdown"];
@@ -1905,7 +1910,30 @@ if (updatesBtn && updatesBox) {
     var m = modes[modeIdx];
     document.body.setAttribute("data-site-mode", m.toLowerCase().replace(" ", "-"));
     var btn = document.getElementById("st-md");
+    var bar = document.getElementById("ddg-mode-bar");
     if(btn) btn.textContent = "Mode: " + m;
+    if(!bar) return;
+
+    if(m === "Normal"){
+      bar.style.display = "none";
+      document.body.style.outline = "";
+    } else if(m === "Beta UI"){
+      bar.style.display = "block";
+      bar.style.background = "#3b0764";
+      bar.style.border = "1px solid #a855f7";
+      bar.style.color = "#e9d5ff";
+      bar.textContent = "🧪 BETA UI ACTIVE";
+      document.body.style.outline = "3px solid #a855f7";
+      document.body.style.outlineOffset = "-3px";
+    } else if(m === "Lockdown"){
+      bar.style.display = "block";
+      bar.style.background = "#7f1d1d";
+      bar.style.border = "1px solid #f87171";
+      bar.style.color = "#fecaca";
+      bar.textContent = "🔒 SITE IN LOCKDOWN";
+      document.body.style.outline = "3px solid #ef4444";
+      document.body.style.outlineOffset = "-3px";
+    }
   }
 
   function showAlert(msg){
@@ -1947,9 +1975,11 @@ if (updatesBtn && updatesBox) {
 
   function rn(){
     applyMode();
-    document.getElementById("st-dst").textContent = "Queue: " + r.length + " pending";
-    document.getElementById("st-st").textContent = "VIPs: " + r.length + " | Est: $" + (r.length * 1.35).toFixed(2);
+    var dst = document.getElementById("st-dst"), st = document.getElementById("st-st");
+    if(dst) dst.textContent = "Queue: " + r.length + " pending";
+    if(st) st.textContent = "VIPs: " + r.length + " | Est: $" + (r.length * 1.35).toFixed(2);
     var dl = document.getElementById("st-dl"), ol = document.getElementById("st-ol");
+    if(!dl || !ol) return;
     dl.innerHTML = ""; ol.innerHTML = "";
 
     r.forEach(function(it, i){
@@ -1982,10 +2012,11 @@ if (updatesBtn && updatesBox) {
     });
 
     ["st-cd","st-co"].forEach(function(id){
-      var b = document.getElementById(id); b.innerHTML = "";
+      var b = document.getElementById(id); if(!b) return;
+      b.innerHTML = "";
       c.forEach(function(m){
         var d = document.createElement("div");
-        d.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:2px 4px;border-radius:4px;" + (m.draft ? "background:#1e293b;border-left:2px solid #facc15" : "");
+        d.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:3px 5px;border-radius:4px;" + (m.draft ? "background:#1e293b;border-left:3px solid #facc15" : "");
         d.innerHTML = "<span><b>" + m.f + ":</b> " + m.x + "</span>";
         if(id === "st-co" && m.draft){
           var ap = document.createElement("button");
@@ -2000,60 +2031,68 @@ if (updatesBtn && updatesBox) {
     });
   }
 
-  function bindEnter(inputId, btnId){
-    var inp = document.getElementById(inputId), btn = document.getElementById(btnId);
-    if(inp && btn) inp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); btn.click(); } });
-  }
-  bindEnter("st-vg", "st-vab");
-  bindEnter("st-drq", "st-drqb");
-  bindEnter("st-dn", "st-dmb");
-  bindEnter("st-dm", "st-dmb");
-  bindEnter("st-bc", "st-bcb");
-  bindEnter("st-om", "st-omb");
+  document.addEventListener("click", function(e){
+    var id = e.target && e.target.id;
+    if(!id) return;
+    if(id === "st-db"){
+      if(!dOk){ if(prompt("Dev PIN:") !== "#086.dev.72") return alert("Wrong PIN"); dOk = 1; }
+      document.getElementById("st-dv").style.display = "flex"; document.getElementById("st-ov").style.display = "none"; rn();
+    } else if(id === "st-ob"){
+      if(!oOk){ if(prompt("Owner PIN:") !== "#041.owner.39") return alert("Wrong PIN"); oOk = 1; }
+      document.getElementById("st-ov").style.display = "flex"; document.getElementById("st-dv").style.display = "none"; rn();
+    } else if(id === "st-md"){
+      modeIdx = (modeIdx + 1) % modes.length; sv();
+    } else if(id === "st-rl"){
+      r = JSON.parse(localStorage.getItem("ddg_r") || "[]");
+      c = JSON.parse(localStorage.getItem("ddg_c") || "[]");
+      modeIdx = Math.max(0, modes.indexOf(localStorage.getItem("ddg_m") || "Normal"));
+      rn();
+      e.target.textContent = "Synced ✓";
+      setTimeout(function(){ e.target.textContent = "Sync"; }, 1000);
+    } else if(id === "st-vab"){
+      var vn = document.getElementById("st-vn").value.trim(), vg = document.getElementById("st-vg").value.trim();
+      if(!vn || !vg) return;
+      r.push({n:vn, g:vg, s:"dev", p:false});
+      document.getElementById("st-vn").value = ""; document.getElementById("st-vg").value = ""; sv();
+    } else if(id === "st-drqb"){
+      var m = document.getElementById("st-drq").value.trim(); if(!m) return;
+      var devName = document.getElementById("st-dn").value.trim() || "Dev";
+      c.push({f:"📢 [Draft from " + devName + "]", x: m, draft: true});
+      document.getElementById("st-drq").value = ""; sv();
+    } else if(id === "st-bcb"){
+      var bm = document.getElementById("st-bc").value.trim(); if(!bm) return;
+      var al = {id:Date.now(), msg:bm}; showAlert(bm); sv(al);
+      document.getElementById("st-bc").value = "";
+    } else if(id === "st-dmb"){
+      var dx = document.getElementById("st-dm").value.trim(); if(!dx) return;
+      c.push({f:"🛠️ " + (document.getElementById("st-dn").value.trim() || "Dev"), x:dx});
+      document.getElementById("st-dm").value = ""; sv();
+    } else if(id === "st-omb"){
+      var ox = document.getElementById("st-om").value.trim(); if(!ox) return;
+      c.push({f:"👑 Owner", x:ox});
+      document.getElementById("st-om").value = ""; sv();
+    } else if(id === "st-ex"){
+      alert(JSON.stringify({r:r, c:c, mode:modes[modeIdx]}, null, 2));
+    } else if(id === "st-wp"){
+      r = []; c = []; sv();
+    }
+  });
 
-  window.addEventListener("keydown", function(e){ if(e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "m"){ e.preventDefault(); document.getElementById("st-mod").style.display = "flex"; rn(); } });
+  document.addEventListener("keydown", function(e){
+    if(e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "m"){
+      e.preventDefault(); document.getElementById("st-mod").style.display = "flex"; rn();
+    }
+    if(e.key === "Enter" && e.target){
+      var map = {"st-vg":"st-vab", "st-drq":"st-drqb", "st-dn":"st-dmb", "st-dm":"st-dmb", "st-bc":"st-bcb", "st-om":"st-omb"};
+      if(map[e.target.id]){ e.preventDefault(); document.getElementById(map[e.target.id]).click(); }
+    }
+  });
+
   var pl = document.querySelector(".hud-top-left");
   if(pl) pl.onclick = function(e){ if(e.detail === 3){ document.getElementById("st-mod").style.display = "flex"; rn(); } };
-
-  document.getElementById("st-db").onclick = function(){ if(!dOk){ if(prompt("Dev PIN:") !== "#086.dev.72") return alert("Wrong PIN"); dOk = 1; } document.getElementById("st-dv").style.display = "flex"; document.getElementById("st-ov").style.display = "none"; rn(); };
-  document.getElementById("st-ob").onclick = function(){ if(!oOk){ if(prompt("Owner PIN:") !== "#041.owner.39") return alert("Wrong PIN"); oOk = 1; } document.getElementById("st-ov").style.display = "flex"; document.getElementById("st-dv").style.display = "none"; rn(); };
-
-  document.getElementById("st-md").onclick = function(){ modeIdx = (modeIdx + 1) % modes.length; sv(); };
-  document.getElementById("st-rl").onclick = function(){ r = JSON.parse(localStorage.getItem("ddg_r") || "[]"); c = JSON.parse(localStorage.getItem("ddg_c") || "[]"); rn(); };
-
-  document.getElementById("st-vab").onclick = function(){
-    var vn = document.getElementById("st-vn").value.trim(), vg = document.getElementById("st-vg").value.trim();
-    if(!vn || !vg) return;
-    r.push({n:vn, g:vg, s:"dev", p:false});
-    document.getElementById("st-vn").value = ""; document.getElementById("st-vg").value = "";
-    sv();
-  };
-
-  document.getElementById("st-drqb").onclick = function(){
-    var m = document.getElementById("st-drq").value.trim(); if(!m) return;
-    var devName = document.getElementById("st-dn").value.trim() || "Dev";
-    c.push({f:"📢 [Draft from " + devName + "]", x: m, draft: true});
-    document.getElementById("st-drq").value = "";
-    sv();
-  };
-
-  document.getElementById("st-bcb").onclick = function(){
-    var m = document.getElementById("st-bc").value.trim(); if(!m) return;
-    var al = {id:Date.now(), msg:m}; showAlert(m); sv(al);
-    document.getElementById("st-bc").value = "";
-  };
-
-  document.getElementById("st-dmb").onclick = function(){ var x = document.getElementById("st-dm").value.trim(); if(!x) return; c.push({f:"🛠️ " + (document.getElementById("st-dn").value.trim() || "Dev"), x:x}); document.getElementById("st-dm").value = ""; sv(); };
-  document.getElementById("st-omb").onclick = function(){ var x = document.getElementById("st-om").value.trim(); if(!x) return; c.push({f:"👑 Owner", x:x}); document.getElementById("st-om").value = ""; sv(); };
-  document.getElementById("st-ex").onclick = function(){ alert(JSON.stringify({r:r, c:c}, null, 2)); };
-  document.getElementById("st-wp").onclick = function(){ r = []; c = []; sv(); };
   rn();
 })();
 </script>
-
-
-
-
 <script>
 (function(){
   var SB_URL = "https://mifuyhjiwpeitpotifrj.supabase.co";
