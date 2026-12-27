@@ -1839,8 +1839,8 @@ if (updatesBtn && updatesBox) {
     <!-- DEV VIEW -->
     <div id="st-dv" style="display:none;flex-direction:column;gap:7px">
       <div style="display:flex;gap:5px">
-        <input id="st-bc" placeholder="Broadcast alert..." onkeydown="if(event.key==='Enter')document.getElementById('st-bcb').click()" style="flex:1;padding:6px;border-radius:6px;border:1px solid #444;background:#0f1115;color:#fff;font-size:12px">
-        <button type="button" id="st-bcb" style="padding:6px 10px;border-radius:6px;border:0;background:#38bdf8;color:#000;font-weight:700;font-size:12px;cursor:pointer">Send</button>
+        <input id="st-drq" placeholder="Suggest a broadcast to Owner..." onkeydown="if(event.key==='Enter')document.getElementById('st-drqb').click()" style="flex:1;padding:6px;border-radius:6px;border:1px solid #444;background:#0f1115;color:#fff;font-size:12px">
+        <button type="button" id="st-drqb" style="padding:6px 10px;border-radius:6px;border:0;background:#38bdf8;color:#000;font-weight:700;font-size:12px;cursor:pointer">Suggest</button>
       </div>
       <div id="st-dl" style="display:flex;flex-direction:column;gap:4px"></div>
       <div id="st-cd" style="max-height:90px;overflow-y:auto;background:#0f1115;padding:6px;border-radius:6px;font-size:12px;display:flex;flex-direction:column;gap:3px"></div>
@@ -1860,6 +1860,10 @@ if (updatesBtn && updatesBox) {
           <button type="button" id="st-wp" style="padding:3px 7px;border-radius:4px;border:0;background:#f87171;color:#000;font-weight:700;cursor:pointer">Wipe</button>
         </div>
       </div>
+      <div style="display:flex;gap:5px">
+        <input id="st-bc" placeholder="Owner Broadcast alert..." onkeydown="if(event.key==='Enter')document.getElementById('st-bcb').click()" style="flex:1;padding:6px;border-radius:6px;border:1px solid #444;background:#0f1115;color:#fff;font-size:12px">
+        <button type="button" id="st-bcb" style="padding:6px 10px;border-radius:6px;border:0;background:#facc15;color:#000;font-weight:700;font-size:12px;cursor:pointer">Broadcast</button>
+      </div>
       <div id="st-ol" style="display:flex;flex-direction:column;gap:4px"></div>
       <div id="st-co" style="max-height:90px;overflow-y:auto;background:#0f1115;padding:6px;border-radius:6px;font-size:12px;display:flex;flex-direction:column;gap:3px"></div>
       <div style="display:flex;gap:5px">
@@ -1877,11 +1881,9 @@ if (updatesBtn && updatesBox) {
 });
 </script>
 
-
-<!-- REPLACE YOUR PREVIOUS <script>...</script> WITH THIS -->
 <script>
 (function(){
-  var DB = "https://firebaseio.com"; // Leave blank for instant same-device tab sync, OR paste your Firebase URL later
+  var DB = "https://firebaseio.com";
   var r = JSON.parse(localStorage.getItem("ddg_r") || "[]");
   var c = JSON.parse(localStorage.getItem("ddg_c") || "[]");
   var dOk = 0, oOk = 0, lastId = 0;
@@ -1929,40 +1931,67 @@ if (updatesBtn && updatesBox) {
     var dl = document.getElementById("st-dl"), ol = document.getElementById("st-ol");
     dl.innerHTML = ""; ol.innerHTML = "";
     r.forEach(function(it, i){
+      var star = it.p ? "⭐ " : "";
+
       var d1 = document.createElement("div");
-      d1.style.cssText = "display:flex;justify-content:space-between;background:#252a32;padding:5px 8px;border-radius:5px;font-size:12px";
-      d1.innerHTML = "<span><b>" + it.n + "</b>: " + it.g + "</span>";
+      d1.style.cssText = "display:flex;justify-content:space-between;align-items:center;background:#252a32;padding:5px 8px;border-radius:5px;font-size:12px";
+      d1.innerHTML = "<span>" + star + "<b>" + it.n + "</b>: " + it.g + "</span>";
+      var dbx = document.createElement("div");
+      dbx.style.cssText = "display:flex;gap:4px";
+      var bp = document.createElement("button");
+      bp.textContent = "⭐";
+      bp.title = "Toggle Priority";
+      bp.onclick = function(){ it.p = !it.p; sv(); };
       var b1 = document.createElement("button");
       b1.textContent = it.s === "new" ? "Pass to Owner" : (it.s === "dev" ? "Sent ⏳" : "Official ✓");
       b1.onclick = function(){ if(it.s === "new"){ it.s = "dev"; sv(); } };
-      d1.appendChild(b1); dl.appendChild(d1);
+      var bdel = document.createElement("button");
+      bdel.textContent = "X";
+      bdel.title = "Reject Spam";
+      bdel.onclick = function(){ r.splice(i, 1); sv(); };
+      dbx.appendChild(bp); dbx.appendChild(b1); dbx.appendChild(bdel);
+      d1.appendChild(dbx); dl.appendChild(d1);
 
       var d2 = document.createElement("div");
-      d2.style.cssText = "display:flex;justify-content:space-between;background:#252a32;padding:5px 8px;border-radius:5px;font-size:12px";
-      d2.innerHTML = "<span><b>" + it.g + "</b> (" + it.n + ") • " + it.s + "</span>";
+      d2.style.cssText = "display:flex;justify-content:space-between;align-items:center;background:#252a32;padding:5px 8px;border-radius:5px;font-size:12px";
+      d2.innerHTML = "<span>" + star + "<b>" + it.g + "</b> (" + it.n + ") • " + it.s + "</span>";
       var bx = document.createElement("div"), b2 = document.createElement("button");
+      bx.style.cssText = "display:flex;gap:4px";
       b2.textContent = it.s === "live" ? "Official ✓" : "Make Official";
       b2.onclick = function(){ it.s = "live"; sv(); };
       var dx = document.createElement("button"); dx.textContent = "X";
       dx.onclick = function(){ r.splice(i, 1); sv(); };
       bx.appendChild(b2); bx.appendChild(dx); d2.appendChild(bx); ol.appendChild(d2);
     });
+
     ["st-cd","st-co"].forEach(function(id){
       var b = document.getElementById(id); b.innerHTML = "";
       c.forEach(function(m){ var d = document.createElement("div"); d.innerHTML = "<b>" + m.f + ":</b> " + m.x; b.appendChild(d); });
+      b.scrollTop = b.scrollHeight;
     });
   }
 
   window.addEventListener("keydown", function(e){ if(e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "m"){ e.preventDefault(); document.getElementById("st-mod").style.display = "flex"; rn(); } });
   var pl = document.querySelector(".hud-top-left");
   if(pl) pl.onclick = function(e){ if(e.detail === 3){ document.getElementById("st-mod").style.display = "flex"; rn(); } };
-  document.getElementById("st-db").onclick = function(){ if(!dOk){ if(prompt("Dev PIN:") !== "#086.dev.72") return alert("Wrong PIN"); dOk = 1; } document.getElementById("st-dv").style.display = "flex"; document.getElementById("st-ov").style.display = "none"; };
-  document.getElementById("st-ob").onclick = function(){ if(!oOk){ if(prompt("Owner PIN:") !== "#041.owner.39") return alert("Wrong PIN"); oOk = 1; } document.getElementById("st-ov").style.display = "flex"; document.getElementById("st-dv").style.display = "none"; };
+
+  document.getElementById("st-db").onclick = function(){ if(!dOk){ if(prompt("Dev PIN:") !== "#086.dev.72") return alert("Wrong PIN"); dOk = 1; } document.getElementById("st-dv").style.display = "flex"; document.getElementById("st-ov").style.display = "none"; rn(); };
+  document.getElementById("st-ob").onclick = function(){ if(!oOk){ if(prompt("Owner PIN:") !== "#041.owner.39") return alert("Wrong PIN"); oOk = 1; } document.getElementById("st-ov").style.display = "flex"; document.getElementById("st-dv").style.display = "none"; rn(); };
+
+  document.getElementById("st-drqb").onclick = function(){
+    var m = document.getElementById("st-drq").value.trim(); if(!m) return;
+    var devName = document.getElementById("st-dn").value.trim() || "Dev";
+    c.push({f:"📢 [Draft from " + devName + "]", x: m});
+    document.getElementById("st-drq").value = "";
+    sv();
+  };
+
   document.getElementById("st-bcb").onclick = function(){
     var m = document.getElementById("st-bc").value.trim(); if(!m) return;
     var al = {id:Date.now(), msg:m}; showAlert(m); sv(al);
     document.getElementById("st-bc").value = "";
   };
+
   document.getElementById("st-dmb").onclick = function(){ var x = document.getElementById("st-dm").value.trim(); if(!x) return; c.push({f:"🛠️ " + (document.getElementById("st-dn").value.trim() || "Dev"), x:x}); document.getElementById("st-dm").value = ""; sv(); };
   document.getElementById("st-omb").onclick = function(){ var x = document.getElementById("st-om").value.trim(); if(!x) return; c.push({f:"👑 Owner", x:x}); document.getElementById("st-om").value = ""; sv(); };
   document.getElementById("st-ex").onclick = function(){ alert(JSON.stringify({r:r, c:c}, null, 2)); };
@@ -1970,6 +1999,7 @@ if (updatesBtn && updatesBox) {
   rn();
 })();
 </script>
+
 
 <!-- PASTE RIGHT BEFORE </body> -->
 <div id="ddg-al" style="display:none;position:fixed;top:4rem;left:50%;transform:translateX(-50%);z-index:99998;background:#0c4a6e;border:1px solid #38bdf8;color:#e0f2fe;padding:7px 14px;border-radius:99px;font-family:monospace;font-size:12px;gap:10px;align-items:center">
