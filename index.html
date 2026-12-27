@@ -1819,7 +1819,7 @@ if (updatesBtn && updatesBox) {
     };
   })();
   </script>
-<!-- PASTE RIGHT BEFORE </body> -->
+  <!-- PASTE RIGHT BEFORE </body> -->
 <div id="ddg-al" style="display:none;position:fixed;top:4rem;left:50%;transform:translateX(-50%);z-index:99998;background:#0c4a6e;border:1px solid #38bdf8;color:#e0f2fe;padding:7px 14px;border-radius:99px;font-family:monospace;font-size:12px;gap:10px;align-items:center">
   <span id="ddg-al-t"></span>
   <button type="button" onclick="this.parentElement.style.display='none'" style="background:none;border:0;color:#fff;cursor:pointer">×</button>
@@ -1838,10 +1838,28 @@ if (updatesBtn && updatesBox) {
 
     <!-- DEV VIEW -->
     <div id="st-dv" style="display:none;flex-direction:column;gap:7px">
+      <!-- Dev Power 1: Live Site Mode & Quick Stats -->
+      <div style="display:flex;justify-content:space-between;align-items:center;background:#252a32;padding:7px 10px;border-radius:6px;font-family:monospace;font-size:12px">
+        <span id="st-dst">Queue: 0</span>
+        <div style="display:flex;gap:5px">
+          <button type="button" id="st-md" style="padding:3px 7px;border-radius:4px;border:1px solid #38bdf8;background:#0c4a6e;color:#38bdf8;cursor:pointer">Mode: Normal</button>
+          <button type="button" id="st-rl" style="padding:3px 7px;border-radius:4px;border:1px solid #555;background:#181b20;color:#fff;cursor:pointer">Force Sync</button>
+        </div>
+      </div>
+
+      <!-- Dev Power 2: Manual VIP Adder -->
       <div style="display:flex;gap:5px">
-        <input id="st-drq" placeholder="Suggest a broadcast to Owner..." onkeydown="if(event.key==='Enter')document.getElementById('st-drqb').click()" style="flex:1;padding:6px;border-radius:6px;border:1px solid #444;background:#0f1115;color:#fff;font-size:12px">
+        <input id="st-vn" placeholder="User Name" style="width:110px;padding:6px;border-radius:6px;border:1px solid #444;background:#0f1115;color:#fff;font-size:12px">
+        <input id="st-vg" placeholder="VIP Request / Item..." onkeydown="if(event.key==='Enter')document.getElementById('st-vab').click()" style="flex:1;padding:6px;border-radius:6px;border:1px solid #444;background:#0f1115;color:#fff;font-size:12px">
+        <button type="button" id="st-vab" style="padding:6px 10px;border-radius:6px;border:0;background:#22c55e;color:#000;font-weight:700;font-size:12px;cursor:pointer">+ Add VIP</button>
+      </div>
+
+      <!-- Dev Power 3: Suggest Broadcast to Owner -->
+      <div style="display:flex;gap:5px">
+        <input id="st-drq" placeholder="Suggest broadcast to Owner..." onkeydown="if(event.key==='Enter')document.getElementById('st-drqb').click()" style="flex:1;padding:6px;border-radius:6px;border:1px solid #444;background:#0f1115;color:#fff;font-size:12px">
         <button type="button" id="st-drqb" style="padding:6px 10px;border-radius:6px;border:0;background:#38bdf8;color:#000;font-weight:700;font-size:12px;cursor:pointer">Suggest</button>
       </div>
+
       <div id="st-dl" style="display:flex;flex-direction:column;gap:4px"></div>
       <div id="st-cd" style="max-height:90px;overflow-y:auto;background:#0f1115;padding:6px;border-radius:6px;font-size:12px;display:flex;flex-direction:column;gap:3px"></div>
       <div style="display:flex;gap:5px">
@@ -1875,22 +1893,22 @@ if (updatesBtn && updatesBox) {
 </div>
 
 <script>
-['st-cd', 'st-co'].forEach(id => {
-  const el = document.getElementById(id);
-  if (el) new MutationObserver(() => el.scrollTop = el.scrollHeight).observe(el, { childList: true });
-});
-</script>
-
-<script>
 (function(){
   var DB = "https://firebaseio.com";
   var r = JSON.parse(localStorage.getItem("ddg_r") || "[]");
   var c = JSON.parse(localStorage.getItem("ddg_c") || "[]");
+  var modes = ["Normal", "Beta UI", "Lockdown"];
+  var modeIdx = modes.indexOf(localStorage.getItem("ddg_m") || "Normal");
+  if(modeIdx < 0) modeIdx = 0;
   var dOk = 0, oOk = 0, lastId = 0;
   var ch = ("BroadcastChannel" in window) ? new BroadcastChannel("ddg_sync") : null;
 
-  var ub = document.getElementById("updates-btn"), ux = document.getElementById("updates-box");
-  if(ub && ux) ub.onclick = function(){ ux.style.display = ux.style.display === "block" ? "none" : "block"; };
+  function applyMode(){
+    var m = modes[modeIdx];
+    document.body.setAttribute("data-site-mode", m.toLowerCase().replace(" ", "-"));
+    var btn = document.getElementById("st-md");
+    if(btn) btn.textContent = "Mode: " + m;
+  }
 
   function showAlert(msg){
     document.getElementById("ddg-al-t").textContent = "📢 " + msg;
@@ -1900,9 +1918,10 @@ if (updatesBtn && updatesBox) {
   function sv(alertObj){
     localStorage.setItem("ddg_r", JSON.stringify(r));
     localStorage.setItem("ddg_c", JSON.stringify(c));
-    if(ch) ch.postMessage({r:r, c:c, al:alertObj || null});
-    if(DB){
-      var payload = {r:r, c:c};
+    localStorage.setItem("ddg_m", modes[modeIdx]);
+    if(ch) ch.postMessage({r:r, c:c, m:modeIdx, al:alertObj || null});
+    if(DB && DB !== "https://firebaseio.com"){
+      var payload = {r:r, c:c, m:modeIdx};
       if(alertObj) payload.al = alertObj;
       fetch(DB + "/vault.json", {method:"PUT", body:JSON.stringify(payload)});
     }
@@ -1913,41 +1932,41 @@ if (updatesBtn && updatesBox) {
     ch.onmessage = function(e){
       if(!e.data) return;
       r = e.data.r || []; c = e.data.c || [];
+      if(typeof e.data.m === "number") modeIdx = e.data.m;
       if(e.data.al && e.data.al.id !== lastId){ lastId = e.data.al.id; showAlert(e.data.al.msg); }
       rn();
     };
   }
 
   window.addEventListener("storage", function(e){
-    if(e.key === "ddg_r" || e.key === "ddg_c"){
+    if(e.key === "ddg_r" || e.key === "ddg_c" || e.key === "ddg_m"){
       r = JSON.parse(localStorage.getItem("ddg_r") || "[]");
       c = JSON.parse(localStorage.getItem("ddg_c") || "[]");
+      modeIdx = Math.max(0, modes.indexOf(localStorage.getItem("ddg_m") || "Normal"));
       rn();
     }
   });
 
   function rn(){
+    applyMode();
+    document.getElementById("st-dst").textContent = "Queue: " + r.length + " pending";
     document.getElementById("st-st").textContent = "VIPs: " + r.length + " | Est: $" + (r.length * 1.35).toFixed(2);
     var dl = document.getElementById("st-dl"), ol = document.getElementById("st-ol");
     dl.innerHTML = ""; ol.innerHTML = "";
+
     r.forEach(function(it, i){
       var star = it.p ? "⭐ " : "";
-
       var d1 = document.createElement("div");
       d1.style.cssText = "display:flex;justify-content:space-between;align-items:center;background:#252a32;padding:5px 8px;border-radius:5px;font-size:12px";
       d1.innerHTML = "<span>" + star + "<b>" + it.n + "</b>: " + it.g + "</span>";
       var dbx = document.createElement("div");
       dbx.style.cssText = "display:flex;gap:4px";
-      var bp = document.createElement("button");
-      bp.textContent = "⭐";
-      bp.title = "Toggle Priority";
+      var bp = document.createElement("button"); bp.textContent = "⭐";
       bp.onclick = function(){ it.p = !it.p; sv(); };
       var b1 = document.createElement("button");
       b1.textContent = it.s === "new" ? "Pass to Owner" : (it.s === "dev" ? "Sent ⏳" : "Official ✓");
       b1.onclick = function(){ if(it.s === "new"){ it.s = "dev"; sv(); } };
-      var bdel = document.createElement("button");
-      bdel.textContent = "X";
-      bdel.title = "Reject Spam";
+      var bdel = document.createElement("button"); bdel.textContent = "X";
       bdel.onclick = function(){ r.splice(i, 1); sv(); };
       dbx.appendChild(bp); dbx.appendChild(b1); dbx.appendChild(bdel);
       d1.appendChild(dbx); dl.appendChild(d1);
@@ -1966,7 +1985,19 @@ if (updatesBtn && updatesBox) {
 
     ["st-cd","st-co"].forEach(function(id){
       var b = document.getElementById(id); b.innerHTML = "";
-      c.forEach(function(m){ var d = document.createElement("div"); d.innerHTML = "<b>" + m.f + ":</b> " + m.x; b.appendChild(d); });
+      c.forEach(function(m){
+        var d = document.createElement("div");
+        d.style.cssText = "display:flex;justify-content:space-between;align-items:center";
+        d.innerHTML = "<span><b>" + m.f + ":</b> " + m.x + "</span>";
+        if(id === "st-co" && m.draft){
+          var ap = document.createElement("button");
+          ap.textContent = "📢 Broadcast Now";
+          ap.style.cssText = "padding:2px 6px;border-radius:4px;border:0;background:#22c55e;color:#000;font-weight:700;font-size:11px;cursor:pointer";
+          ap.onclick = function(){ var al = {id:Date.now(), msg:m.x}; showAlert(m.x); sv(al); };
+          d.appendChild(ap);
+        }
+        b.appendChild(d);
+      });
       b.scrollTop = b.scrollHeight;
     });
   }
@@ -1978,10 +2009,21 @@ if (updatesBtn && updatesBox) {
   document.getElementById("st-db").onclick = function(){ if(!dOk){ if(prompt("Dev PIN:") !== "#086.dev.72") return alert("Wrong PIN"); dOk = 1; } document.getElementById("st-dv").style.display = "flex"; document.getElementById("st-ov").style.display = "none"; rn(); };
   document.getElementById("st-ob").onclick = function(){ if(!oOk){ if(prompt("Owner PIN:") !== "#041.owner.39") return alert("Wrong PIN"); oOk = 1; } document.getElementById("st-ov").style.display = "flex"; document.getElementById("st-dv").style.display = "none"; rn(); };
 
+  document.getElementById("st-md").onclick = function(){ modeIdx = (modeIdx + 1) % modes.length; sv(); };
+  document.getElementById("st-rl").onclick = function(){ r = JSON.parse(localStorage.getItem("ddg_r") || "[]"); c = JSON.parse(localStorage.getItem("ddg_c") || "[]"); rn(); };
+
+  document.getElementById("st-vab").onclick = function(){
+    var vn = document.getElementById("st-vn").value.trim(), vg = document.getElementById("st-vg").value.trim();
+    if(!vn || !vg) return;
+    r.push({n:vn, g:vg, s:"dev", p:false});
+    document.getElementById("st-vn").value = ""; document.getElementById("st-vg").value = "";
+    sv();
+  };
+
   document.getElementById("st-drqb").onclick = function(){
     var m = document.getElementById("st-drq").value.trim(); if(!m) return;
     var devName = document.getElementById("st-dn").value.trim() || "Dev";
-    c.push({f:"📢 [Draft from " + devName + "]", x: m});
+    c.push({f:"📢 [Draft from " + devName + "]", x: m, draft: true});
     document.getElementById("st-drq").value = "";
     sv();
   };
@@ -2000,55 +2042,6 @@ if (updatesBtn && updatesBox) {
 })();
 </script>
 
-
-<!-- PASTE RIGHT BEFORE </body> -->
-<div id="ddg-al" style="display:none;position:fixed;top:4rem;left:50%;transform:translateX(-50%);z-index:99998;background:#0c4a6e;border:1px solid #38bdf8;color:#e0f2fe;padding:7px 14px;border-radius:99px;font-family:monospace;font-size:12px;gap:10px;align-items:center">
-  <span id="ddg-al-t"></span>
-  <button type="button" onclick="this.parentElement.style.display='none'" style="background:none;border:0;color:#fff;cursor:pointer">×</button>
-</div>
-
-<div id="st-mod" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(10,12,15,.9);align-items:center;justify-content:center;padding:14px">
-  <div style="width:min(720px,100%);max-height:85vh;overflow-y:auto;background:#16191d;border:1px solid #444;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;color:#f1f3f5;font-family:sans-serif">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <strong style="font-size:13px">STAFF VAULT</strong>
-      <div style="display:flex;gap:5px">
-        <button type="button" id="st-db" style="padding:5px 9px;border-radius:6px;border:1px solid #38bdf8;background:#0c4a6e;color:#38bdf8;font-size:12px;font-weight:700;cursor:pointer">🛠️ Dev</button>
-        <button type="button" id="st-ob" style="padding:5px 9px;border-radius:6px;border:1px solid #facc15;background:#713f12;color:#facc15;font-size:12px;font-weight:700;cursor:pointer">👑 Owner</button>
-        <button type="button" onclick="document.getElementById('st-mod').style.display='none'" style="padding:5px 9px;border-radius:6px;border:1px solid #555;background:#252a32;color:#fff;font-size:12px;cursor:pointer">X</button>
-      </div>
-    </div>
-
-    <div id="st-dv" style="display:none;flex-direction:column;gap:7px">
-      <div style="display:flex;gap:5px">
-        <input id="st-bc" placeholder="Broadcast alert..." style="flex:1;padding:6px;border-radius:6px;border:1px solid #444;background:#0f1115;color:#fff;font-size:12px">
-        <button type="button" id="st-bcb" style="padding:6px 10px;border-radius:6px;border:0;background:#38bdf8;color:#000;font-weight:700;font-size:12px;cursor:pointer">Send</button>
-      </div>
-      <div id="st-dl" style="display:flex;flex-direction:column;gap:4px"></div>
-      <div id="st-cd" style="max-height:90px;overflow-y:auto;background:#0f1115;padding:6px;border-radius:6px;font-size:12px;display:flex;flex-direction:column;gap:3px"></div>
-      <div style="display:flex;gap:5px">
-        <input id="st-dn" placeholder="Dev Name" style="width:90px;padding:6px;border-radius:6px;border:1px solid #444;background:#0f1115;color:#fff;font-size:12px">
-        <input id="st-dm" placeholder="..." style="flex:1;padding:6px;border-radius:6px;border:1px solid #444;background:#0f1115;color:#fff;font-size:12px">
-        <button type="button" id="st-dmb" style="padding:6px 10px;border-radius:6px;border:0;background:#38bdf8;color:#000;font-weight:700;font-size:12px;cursor:pointer">Send</button>
-      </div>
-    </div>
-
-    <div id="st-ov" style="display:none;flex-direction:column;gap:7px">
-      <div style="display:flex;justify-content:space-between;align-items:center;background:#252a32;padding:7px 10px;border-radius:6px;font-family:monospace;font-size:12px">
-        <span id="st-st"></span>
-        <div style="display:flex;gap:5px">
-          <button type="button" id="st-ex" style="padding:3px 7px;border-radius:4px;border:1px solid #555;background:#181b20;color:#fff;cursor:pointer">JSON</button>
-          <button type="button" id="st-wp" style="padding:3px 7px;border-radius:4px;border:0;background:#f87171;color:#000;font-weight:700;cursor:pointer">Wipe</button>
-        </div>
-      </div>
-      <div id="st-ol" style="display:flex;flex-direction:column;gap:4px"></div>
-      <div id="st-co" style="max-height:90px;overflow-y:auto;background:#0f1115;padding:6px;border-radius:6px;font-size:12px;display:flex;flex-direction:column;gap:3px"></div>
-      <div style="display:flex;gap:5px">
-        <input id="st-om" placeholder="..." style="flex:1;padding:6px;border-radius:6px;border:1px solid #444;background:#0f1115;color:#fff;font-size:12px">
-        <button type="button" id="st-omb" style="padding:6px 10px;border-radius:6px;border:0;background:#facc15;color:#000;font-weight:700;font-size:12px;cursor:pointer">Send</button>
-      </div>
-    </div>
-  </div>
-</div>
 
 <script>
 (function(){
